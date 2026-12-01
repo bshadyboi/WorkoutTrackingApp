@@ -207,7 +207,7 @@ export function WorkoutPreview({
             className="absolute inset-0 h-full w-full scale-105 object-cover opacity-70"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#1d2433] via-[var(--surface)] to-[var(--bg)]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--card-2)] via-[var(--surface)] to-[var(--bg)]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/75 to-[var(--bg)]/30" />
 
@@ -215,7 +215,7 @@ export function WorkoutPreview({
           href="/train"
           prefetch={false}
           aria-label="Back to Train"
-          className="absolute left-4 z-10 flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/10 bg-black/45 text-[var(--text)] backdrop-blur-sm active:bg-black/60"
+          className="absolute left-4 z-10 flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/90 text-[var(--text)] backdrop-blur-sm active:bg-[var(--card-2)]"
           style={{ top: "max(12px, env(safe-area-inset-top, 0px))" }}
         >
           <IconChevronLeft size={20} />
@@ -257,7 +257,7 @@ export function WorkoutPreview({
         ) : null}
 
         <div className="mb-5 grid grid-cols-3 gap-2">
-          <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
             <p className="text-[20px] font-extrabold leading-none tabular-nums">
               {main.length}
             </p>
@@ -265,7 +265,7 @@ export function WorkoutPreview({
               Exercises
             </p>
           </div>
-          <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
             <p className="text-[20px] font-extrabold leading-none tabular-nums">
               {totalSets}
             </p>
@@ -273,7 +273,7 @@ export function WorkoutPreview({
               Sets
             </p>
           </div>
-          <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
             <p className="text-[20px] font-extrabold leading-none tabular-nums">
               {minutes}
             </p>
@@ -287,7 +287,7 @@ export function WorkoutPreview({
           <Link
             href="/train/schedule"
             prefetch={false}
-            className="flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] py-3 text-[var(--muted)] active:bg-white/5"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] py-3 text-[var(--muted)] active:bg-[var(--raised)]"
           >
             <IconCalendar size={19} />
             <span className="text-[11.5px] font-semibold text-[var(--text)]">
@@ -297,7 +297,7 @@ export function WorkoutPreview({
           <Link
             href="/train"
             prefetch={false}
-            className="flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] py-3 text-[var(--muted)] active:bg-white/5"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] py-3 text-[var(--muted)] active:bg-[var(--raised)]"
           >
             <IconHistory size={19} />
             <span className="text-[11.5px] font-semibold text-[var(--text)]">
@@ -307,7 +307,7 @@ export function WorkoutPreview({
           <Link
             href={`/train/manage/${dayId}`}
             prefetch={false}
-            className="flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] py-3 text-[var(--muted)] active:bg-white/5"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] py-3 text-[var(--muted)] active:bg-[var(--raised)]"
           >
             <IconPencil size={19} />
             <span className="text-[11.5px] font-semibold text-[var(--text)]">
@@ -396,7 +396,7 @@ export function WorkoutPreview({
             return (
               <div
                 key={ex.id}
-                className={i > 0 ? "border-t border-white/5" : ""}
+                className={i > 0 ? "border-t border-[var(--border)]" : ""}
               >
                 <div className="flex items-start gap-3 px-4 py-3.5">
                   <span className="mt-0.5 w-4 shrink-0 text-[13px] font-bold tabular-nums text-[var(--dim)]">
@@ -491,7 +491,7 @@ export function WorkoutPreview({
         </div>
 
         {equipment.length ? (
-          <div className="mt-3 overflow-hidden rounded-md border border-white/5 bg-[var(--surface)]">
+          <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
             <button
               type="button"
               className="flex w-full items-center justify-between px-4 py-3.5 text-left"

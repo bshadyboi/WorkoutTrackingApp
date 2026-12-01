@@ -1,22 +1,38 @@
 import SwiftUI
 
 enum AppTheme {
-    /// Primary accent — Engineered Advantage blue
-    static let gold = Color(red: 0.35, green: 0.62, blue: 1.0)
-    static let goldBright = Color(red: 0.45, green: 0.72, blue: 1.0)
-    static let goldMuted = Color(red: 0.35, green: 0.62, blue: 1.0).opacity(0.45)
-    static let accent = Color(red: 0.30, green: 0.55, blue: 0.95)
-    static let success = Color(red: 0.22, green: 0.82, blue: 0.45)
-    static let startGreen = Color(red: 0.18, green: 0.78, blue: 0.40)
-    static let background = Color.black
-    static let card = Color(red: 0.11, green: 0.11, blue: 0.12)
-    static let cardElevated = Color(red: 0.13, green: 0.13, blue: 0.15)
-    static let surface = Color(red: 0.16, green: 0.16, blue: 0.18)
-    static let inputBackground = Color(red: 0.08, green: 0.08, blue: 0.09)
-    static let textPrimary = Color(red: 0.96, green: 0.96, blue: 0.97)
-    static let textSecondary = Color(red: 0.55, green: 0.55, blue: 0.58)
+    static let primary = color(0x3B82F6)
+    static let primaryBright = color(0x60A5FA)
+    static let primaryMuted = primary.opacity(0.14)
+    static let success = color(0x10B981)
+    static let warning = color(0xFBBF24)
+    static let danger = color(0xF87171)
+    static let background = color(0x0B0E14)
+    static let card = color(0x131720)
+    static let cardElevated = color(0x171D29)
+    static let surface = color(0x10141D)
+    static let inputBackground = color(0x0F131C)
+    static let border = color(0x1E2433)
+    static let textPrimary = color(0xF8FAFC)
+    static let textSecondary = color(0x94A3B8)
+    static let onPrimary = textPrimary
     static let cardRadius: CGFloat = 16
     static let cardPadding: CGFloat = 16
+
+    // Kept as aliases for existing view call sites.
+    static let gold = primary
+    static let goldBright = primaryBright
+    static let goldMuted = primaryMuted
+    static let accent = primary
+    static let startGreen = primary
+
+    private static func color(_ hex: UInt32) -> Color {
+        Color(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
 
     static func labelFont() -> Font {
         .system(size: 11, weight: .medium)
@@ -38,8 +54,8 @@ enum AppTheme {
 struct GoldDivider: View {
     var body: some View {
         Rectangle()
-            .fill(AppTheme.gold.opacity(0.22))
-            .frame(height: 0.5)
+            .fill(AppTheme.border)
+            .frame(height: 1)
     }
 }
 
@@ -87,14 +103,15 @@ struct PremiumButton: View {
                     .font(.system(size: 14, weight: .semibold))
                     .tracking(1.2)
             }
-            .foregroundStyle(style == .filled ? AppTheme.background : AppTheme.gold)
+            .foregroundStyle(style == .filled ? AppTheme.onPrimary : AppTheme.primary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(style == .filled ? AppTheme.gold : Color.clear)
+            .background(style == .filled ? AppTheme.primary : Color.clear)
             .overlay(
-                RoundedRectangle(cornerRadius: 2)
-                    .stroke(AppTheme.gold, lineWidth: style == .outline ? 1 : 0)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(AppTheme.primary, lineWidth: style == .outline ? 1 : 0)
             )
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -120,7 +137,7 @@ struct PremiumListRow: View {
                 if let trailing {
                     Text(trailing)
                         .font(.caption)
-                        .foregroundStyle(AppTheme.gold)
+                        .foregroundStyle(AppTheme.primary)
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .semibold))
@@ -181,7 +198,7 @@ struct DashboardCard<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                    .stroke(AppTheme.border, lineWidth: 1)
             )
     }
 }
@@ -242,7 +259,7 @@ struct FeatureTile: View {
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                    .stroke(AppTheme.border, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -302,7 +319,7 @@ struct EAStartButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(AppTheme.startGreen)
@@ -335,7 +352,7 @@ struct EASegmentChip: View {
             .clipShape(Capsule())
             .overlay(
                 Capsule()
-                    .stroke(isSelected ? AppTheme.gold : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
+                    .stroke(isSelected ? AppTheme.gold : AppTheme.textPrimary.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
             )
         }
         .buttonStyle(.plain)
@@ -371,14 +388,14 @@ struct QuickChipButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(style == .filled ? AppTheme.background : AppTheme.textSecondary)
+                .foregroundStyle(style == .filled ? AppTheme.onPrimary : AppTheme.textSecondary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(style == .filled ? AppTheme.gold.opacity(0.85) : AppTheme.inputBackground)
+                .background(style == .filled ? AppTheme.primary : AppTheme.inputBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(Color.white.opacity(style == .outline ? 0.08 : 0), lineWidth: 1)
+                        .stroke(AppTheme.textPrimary.opacity(style == .outline ? 0.08 : 0), lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)

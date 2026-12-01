@@ -390,7 +390,7 @@ export function FastedBloodPressureCard({
           <>
             {" "}
             · Last saved{" "}
-            <span className="font-semibold text-white/80">{loggedLabel}</span>
+            <span className="font-semibold text-[var(--text)]">{loggedLabel}</span>
           </>
         ) : null}
       </p>
@@ -414,22 +414,22 @@ export function FastedBloodPressureCard({
               <p className="text-sm font-bold text-[var(--text)]">
                 {summary.title} · {summary.label}
               </p>
-              <p className="mt-0.5 text-[11px] text-white/80">{summary.detail}</p>
+              <p className="mt-0.5 text-[11px] text-[var(--muted)]">{summary.detail}</p>
             </div>
             <button
               type="button"
-              className="shrink-0 text-[11px] font-semibold text-white/60"
+              className="shrink-0 text-[11px] font-semibold text-[var(--muted)]"
               onClick={() => setSummary(null)}
             >
               Dismiss
             </button>
           </div>
-          <ul className="mt-2 space-y-1 text-[11px] text-white/75">
+          <ul className="mt-2 space-y-1 text-[11px] text-[var(--muted)]">
             {summary.tips.map((t) => (
               <li key={t}>· {t}</li>
             ))}
           </ul>
-          <p className="mt-2 text-[10px] text-white/45">
+          <p className="mt-2 text-[10px] text-[var(--muted)]">
             Educational only — not a medical diagnosis.
           </p>
         </div>

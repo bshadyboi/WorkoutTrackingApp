@@ -15,12 +15,19 @@ import {
   seedNtCoachingSlots,
   seedElevateChallengeSlots,
   seedPplAestheticsSlots,
+  seedShoulderSafeUlpplSlots,
   type ScheduleSlots,
 } from "@/lib/schedule";
 import { NT_TIP, NT_WEEKLY_LABELS, NT_WORKOUTS } from "@/lib/ntCoaching";
 import { PPL_WEEKLY_LABELS } from "@/lib/weekdaySchedule";
+import { SHOULDER_SAFE_ULPPL_WORKOUTS } from "@/lib/shoulderSafeUlppl";
 
-export type ProgramId = "ppl-aesthetics" | "elevate-challenge" | "derrick-recomp" | "nt-coaching";
+export type ProgramId =
+  | "shoulder-safe-ulppl"
+  | "ppl-aesthetics"
+  | "elevate-challenge"
+  | "derrick-recomp"
+  | "nt-coaching";
 
 export type ProgramDef = {
   id: ProgramId;
@@ -37,6 +44,26 @@ export type ProgramDef = {
 };
 
 export const PROGRAMS: Record<ProgramId, ProgramDef> = {
+  "shoulder-safe-ulppl": {
+    id: "shoulder-safe-ulppl",
+    name: "5-Day Shoulder-Safe ULPPL",
+    shortName: "Shoulder-Safe ULPPL",
+    description:
+      "Upper Monday, Lower A Tuesday, Push Thursday, Pull Friday, and Legs B Saturday. Two 10–12-rep working sets per exercise.",
+    weeklyLabels: [
+      "Sun · Rest",
+      "Mon · Upper",
+      "Tue · Lower A",
+      "Wed · Rest",
+      "Thu · Push",
+      "Fri · Pull",
+      "Sat · Legs B",
+    ],
+    tip: "Each day's first compound opener includes a 5-rep feeder set.",
+    workouts: SHOULDER_SAFE_ULPPL_WORKOUTS,
+    dayNames: SHOULDER_SAFE_ULPPL_WORKOUTS.map((w) => w.name),
+    seedSlots: seedShoulderSafeUlpplSlots,
+  },
   "nt-coaching": {
     id: "nt-coaching",
     name: "NT Coaching Split",
@@ -91,6 +118,7 @@ export const DEFAULT_PROGRAM_ID: ProgramId = "derrick-recomp";
 
 export function isProgramId(v: unknown): v is ProgramId {
   return (
+    v === "shoulder-safe-ulppl" ||
     v === "ppl-aesthetics" ||
     v === "elevate-challenge" ||
     v === "derrick-recomp" ||

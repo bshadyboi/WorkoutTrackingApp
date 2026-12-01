@@ -24,6 +24,7 @@ struct ActiveExercise: Identifiable {
     let id: UUID
     let name: String
     let muscle: String
+    let instructions: String
     let videoURL: String
     var plannedSetCount: Int
     var hasCrownSet: Bool
@@ -173,6 +174,7 @@ final class WorkoutSessionManager {
             id: UUID(),
             name: entry.name,
             muscle: entry.muscle,
+            instructions: entry.instructions,
             videoURL: entry.videoURL,
             plannedSetCount: setCount,
             hasCrownSet: previous.hasCrownSet,
@@ -197,6 +199,7 @@ final class WorkoutSessionManager {
             id: stored.id,
             name: stored.name,
             muscle: stored.muscle,
+            instructions: stored.instructions,
             videoURL: stored.videoURL,
             plannedSetCount: planned,
             hasCrownSet: stored.hasCrownSet,

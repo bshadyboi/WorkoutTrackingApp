@@ -154,7 +154,7 @@ struct CoachView: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.08))
+            .fill(AppTheme.textPrimary.opacity(0.08))
             .frame(width: 1, height: 48)
     }
 

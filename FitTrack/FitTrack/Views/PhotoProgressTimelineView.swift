@@ -31,7 +31,7 @@ struct PhotoProgressTimelineView: View {
             HStack {
                 Text("📷 \(title)")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 if ordered.count >= 2 {
                     Button(showCompare ? "Single" : "Compare") {
@@ -45,7 +45,7 @@ struct PhotoProgressTimelineView: View {
             if ordered.isEmpty {
                 Text("Add front/back shots in Body map to unlock before & after.")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.vertical, 8)
             } else if showCompare, let older, let newer, ordered.count >= 2 {
                 HStack(spacing: 8) {
@@ -56,7 +56,7 @@ struct PhotoProgressTimelineView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Scrub pair")
                             .font(.caption2)
-                            .foregroundStyle(Color(white: 0.45))
+                            .foregroundStyle(AppTheme.textSecondary)
                         Slider(
                             value: Binding(
                                 get: { Double(index) },
@@ -94,16 +94,16 @@ struct PhotoProgressTimelineView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             } else {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color(white: 0.12))
+                    .fill(AppTheme.card)
                     .frame(height: 180)
-                    .overlay(Text("No image").foregroundStyle(Color(white: 0.4)))
+                    .overlay(Text("No image").foregroundStyle(AppTheme.textSecondary))
             }
             Text(label)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Color(white: 0.55))
+                .foregroundStyle(AppTheme.textSecondary)
             Text(photo.capturedAt.formatted(.dateTime.month(.abbreviated).day().year()))
                 .font(.system(size: 10))
-                .foregroundStyle(Color(white: 0.4))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }

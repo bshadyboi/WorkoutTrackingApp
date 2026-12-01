@@ -12,11 +12,11 @@ struct WeeklyRecapCard: View {
                     .foregroundStyle(EAColor.green)
                 Text(recap.isWeekendSpotlight ? "Weekly recap" : "This week")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text(recap.weekLabel)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
 
             HStack(spacing: 10) {
@@ -28,7 +28,7 @@ struct WeeklyRecapCard: View {
             if let protein = recap.proteinLine {
                 Label(protein, systemImage: "fork.knife")
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.7))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
 
             if let name = recap.bestLiftName {
@@ -39,21 +39,21 @@ struct WeeklyRecapCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Best lift")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Color(white: 0.45))
+                            .foregroundStyle(AppTheme.textSecondary)
                         Text(name)
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                         if let detail = recap.bestLiftDetail {
                             Text(detail)
                                 .font(.system(size: 13))
-                                .foregroundStyle(Color(white: 0.65))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                     }
                 }
             } else if recap.sessionsDone == 0 {
                 Text("No sessions logged yet this week — still time.")
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
         }
         .padding(16)
@@ -70,17 +70,17 @@ struct WeeklyRecapCard: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(value)
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(label)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Color(white: 0.45))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
         .padding(.horizontal, 10)
-        .background(Color(white: 0.12))
+        .background(AppTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
@@ -98,33 +98,33 @@ struct MissedDayRecoveryCard: View {
                     .foregroundStyle(EAColor.yellow)
                 Text("Missed-day recovery")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 if plan.missCount > 1 {
                     Text("\(plan.missCount) open")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Color(white: 0.5))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Capsule())
                 }
             }
 
             Text(plan.summaryLine)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
 
             Text(plan.detailLine)
                 .font(.system(size: 13))
-                .foregroundStyle(Color(white: 0.68))
+                .foregroundStyle(AppTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 8) {
                 Button(action: onApply) {
                     Text(plan.primaryActionTitle)
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AppTheme.background)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
                         .background(EAColor.yellow)
@@ -136,10 +136,10 @@ struct MissedDayRecoveryCard: View {
                     Button(action: onDismissSkip) {
                         Text("Skip it")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color(white: 0.7))
+                            .foregroundStyle(AppTheme.textSecondary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 10)
-                            .background(Color(white: 0.14))
+                            .background(AppTheme.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)

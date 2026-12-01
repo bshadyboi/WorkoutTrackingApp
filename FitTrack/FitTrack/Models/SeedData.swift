@@ -30,266 +30,91 @@ struct WorkoutTemplate {
 }
 
 enum WorkoutLibrary {
-    static let programSubtitle = "Coach Upper/Lower — Max intensity"
+    static let programSubtitle = "5-Day Shoulder-Safe ULPPL"
 
-    /// Coach plan (Jul 22, 2026): Upper for Brandon + existing lowers.
     static let builtIn: [WorkoutTemplate] = [
         WorkoutTemplate(
-            name: "Upper A",
-            subtitle: "Upper for Brandon · to failure · finish with cardio",
-            exercises: [
-                ExerciseTemplate(
-                    name: "Pull-Ups", muscle: "Lats", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2× Failure",
-                    weight: 0,
-                    instructions: "Strict pull-ups. Every set to failure. No kipping.",
-                    tips: ["Max intensity", "Full hang + chin over bar"]
-                ),
-                ExerciseTemplate(
-                    name: "Incline DB Bench", muscle: "Upper Chest", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "2×4–8 + 1×8–12 backoff",
-                    weight: 0,
-                    instructions: "2 hard sets 4–8 to failure, then drop weight for 1 backoff 8–12 also to failure.",
-                    tips: ["Max intensity", "Backoff = lighter, still to failure"]
-                ),
-                ExerciseTemplate(
-                    name: "Pec Deck", muscle: "Chest", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "2×8–10 + 1×12 backoff",
-                    weight: 0,
-                    instructions: "2 sets 8–10 to failure, then lighter backoff to failure around 12 reps.",
-                    tips: ["Squeeze at peak", "Control the stretch"]
-                ),
-                ExerciseTemplate(
-                    name: "Lat Pulldown", muscle: "Lats", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2×8–10",
-                    weight: 0,
-                    instructions: "Shoulder-width grip. No momentum — strict form to target lats. Drop weight if needed to stay strict.",
-                    tips: ["Shoulder-width grip", "No momentum", "Strict > heavy"]
-                ),
-                ExerciseTemplate(
-                    name: "Mid-Back Rows", muscle: "Back", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "2×6–8 + 1×8–12 backoff",
-                    weight: 0,
-                    instructions: "2 heavy sets 6–8 to failure, then lighter backoff 8–12 to failure.",
-                    tips: ["Squeeze mid-back", "No shrug"]
-                ),
-                ExerciseTemplate(
-                    name: "DB Seated OHP", muscle: "Shoulders", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 1, workingRepRange: "1×8",
-                    weight: 0,
-                    instructions: "Dumbbell, Smith, or barbell. Seat ~75–80° (not 90°) for shoulders + slight back arch. Skip if it hurts.",
-                    tips: ["Seat 75–80°", "Skip if shoulder pain"]
-                ),
-                ExerciseTemplate(
-                    name: "SA Cable Lateral Raise", muscle: "Side Delts", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2×8–12",
-                    weight: 0,
-                    instructions: "Single-arm cable raises. Controlled to failure in the 8–12 range.",
-                    tips: ["SA = single arm", "Lead with elbow"]
-                ),
-                ExerciseTemplate(
-                    name: "Rear Delt Raise", muscle: "Rear Delts", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2×8–12",
-                    weight: 0,
-                    instructions: "Rear delt raises to failure. Soft elbows, no momentum.",
-                    tips: ["Max intensity", "Squeeze rear delts"]
-                ),
-                ExerciseTemplate(
-                    name: "Hammer Curl", muscle: "Biceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2× Failure",
-                    weight: 0,
-                    instructions: "Neutral-grip curls. Both sets to failure.",
-                    tips: ["Max intensity", "No swinging"]
-                ),
-                ExerciseTemplate(
-                    name: "SA Preacher Curl", muscle: "Biceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2× Failure",
-                    weight: 0,
-                    instructions: "Single-arm preacher curls to failure. Full stretch at bottom.",
-                    tips: ["SA = single arm", "Control the negative"]
-                ),
-                ExerciseTemplate(
-                    name: "SA Pushdown", muscle: "Triceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2× Failure",
-                    weight: 0,
-                    instructions: "Single-arm cable pushdowns to failure. Elbow pinned.",
-                    tips: ["SA = single arm", "Full lockout squeeze"]
-                ),
-                ExerciseTemplate(
-                    name: "Overhead Extension", muscle: "Triceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 2, workingRepRange: "2× Failure",
-                    weight: 0,
-                    instructions: "Cable overhead extension — single-arm or both. Lower weight if needed; stay strict.",
-                    tips: ["Use cable", "SA or both arms OK"]
-                ),
-                ExerciseTemplate(
-                    name: "Forearm Reverse Curl", muscle: "Forearms", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "3× Failure",
-                    weight: 0,
-                    instructions: "Coach add-on: 3 reverse curls to failure at the end, then cardio.",
-                    tips: ["End of session", "Then cardio"]
-                ),
-            ]
-        ),
-        WorkoutTemplate(
-            name: "Lower B",
+            name: "Upper",
             subtitle: programSubtitle,
             exercises: [
-                ExerciseTemplate(
-                    name: "Belt Squat", muscle: "Quads", hasCrownSet: true,
-                    crownRepRange: "6–8", workingSets: 3, workingRepRange: "8–10", weight: 0,
-                    instructions: "Upright torso. Sit between heels, drive up through mid-foot.",
-                    tips: ["6–8 crown set", "Depth you can own"]
-                ),
-                ExerciseTemplate(
-                    name: "Hip Thrust", muscle: "Glutes", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "8–12", weight: 0,
-                    instructions: "Upper back on bench. Drive hips to full lockout, pause.",
-                    tips: ["Chin tucked", "Ribs down"]
-                ),
-                ExerciseTemplate(
-                    name: "Lying Leg Curl", muscle: "Hamstrings", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "8–12", weight: 0,
-                    instructions: "Hips pinned. Full squeeze at top, controlled lower.",
-                    tips: ["Don't arch lumbar", "Pause at peak"]
-                ),
-                ExerciseTemplate(
-                    name: "Leg Extension", muscle: "Quads", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 123,
-                    instructions: "Full extension, controlled negative. Soft lockout.",
-                    tips: ["Don't slam the stack", "Squeeze quads hard"]
-                ),
-                ExerciseTemplate(
-                    name: "Hanging Leg Raise", muscle: "Abs", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 0,
-                    instructions: "Posterior pelvic tilt. Raise legs without swinging.",
-                    tips: ["12–15 reps", "Control the lower"]
-                ),
-            ]
-        ),
-        WorkoutTemplate(
-            name: "Upper B",
-            subtitle: "Legacy upper — prefer Upper A (coach plan)",
-            exercises: [
-                ExerciseTemplate(
-                    name: "Incline Chest Press", muscle: "Upper Chest", hasCrownSet: true,
-                    crownRepRange: "6–8", workingSets: 3, workingRepRange: "8–10", weight: 73,
-                    instructions: "30–45° incline. Lower with control, press up and slightly in.",
-                    tips: ["Crown set first", "Don't flare elbows wide"]
-                ),
-                ExerciseTemplate(
-                    name: "Seated Cable Row", muscle: "Back", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "8–12", weight: 145,
-                    instructions: "Neutral spine. Pull to stomach, squeeze mid-back.",
-                    tips: ["No shrug", "Pause at contraction"]
-                ),
-                ExerciseTemplate(
-                    name: "Reverse Fly", muscle: "Rear Delts", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 83,
-                    instructions: "Light weight, wide arc. Squeeze rear delts at peak.",
-                    tips: ["Soft elbows", "No momentum"]
-                ),
-                ExerciseTemplate(
-                    name: "Overhead Triceps Extension", muscle: "Triceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 37,
-                    instructions: "Elbows high and fixed. Full stretch overhead, extend.",
-                    tips: ["12–15 reps", "Don't flare elbows"]
-                ),
-                ExerciseTemplate(
-                    name: "Hammer Curl", muscle: "Biceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 33,
-                    instructions: "Neutral grip. Elbows tight to sides.",
-                    tips: ["Control both directions", "No swinging"]
-                ),
-            ]
-        ),
-        WorkoutTemplate(
-            name: "Upper C",
-            subtitle: "Legacy upper — prefer Upper A (coach plan)",
-            exercises: [
-                ExerciseTemplate(
-                    name: "Lat Pulldown", muscle: "Lats", hasCrownSet: true,
-                    crownRepRange: "6–8", workingSets: 3, workingRepRange: "8–10", weight: 143,
-                    instructions: "Slight lean. Pull to upper chest, full stretch at top.",
-                    tips: ["Crown set first", "Drive elbows down"]
-                ),
-                ExerciseTemplate(
-                    name: "Chest Fly", muscle: "Chest", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 73,
-                    instructions: "Wide hug arc. Stretch at bottom, squeeze at midline.",
-                    tips: ["Soft elbows", "Don't bounce"]
-                ),
-                ExerciseTemplate(
-                    name: "Rear Delt Pulls", muscle: "Rear Delts", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 140,
-                    instructions: "Pull to face / upper chest with rear delt focus.",
-                    tips: ["High elbows", "Slow eccentrics"]
-                ),
-                ExerciseTemplate(
-                    name: "Triceps Extension", muscle: "Triceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 38,
-                    instructions: "Cable or machine extension. Full lockout squeeze.",
-                    tips: ["Elbows fixed", "Control the return"]
-                ),
-                ExerciseTemplate(
-                    name: "Incline Curl", muscle: "Biceps", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 33,
-                    instructions: "Incline bench. Full stretch at bottom of each rep.",
-                    tips: ["No shoulder swing", "Squeeze hard at top"]
-                ),
+                exercise("Single-Arm Neutral-Grip Machine Chest Press (/ arm)", muscle: "Chest", opener: true),
+                exercise("Chest-Supported Machine Row w/ D-Handles", muscle: "Back"),
+                exercise("Pec Deck Fly", muscle: "Chest"),
+                exercise("Single-Hand Cable Lat Pulldown (/ arm)", muscle: "Lats"),
+                exercise("Single-Arm Machine Lateral Raise (/ arm)", muscle: "Side Delts"),
+                exercise("Single-Arm Cable Tricep Pushdown (/ arm)", muscle: "Triceps"),
+                exercise("Machine Preacher Curl", muscle: "Biceps"),
             ]
         ),
         WorkoutTemplate(
             name: "Lower A",
             subtitle: programSubtitle,
             exercises: [
-                ExerciseTemplate(
-                    name: "Leg Press", muscle: "Quads", hasCrownSet: true,
-                    crownRepRange: "6–8", workingSets: 3, workingRepRange: "8–10", weight: 380,
-                    instructions: "Feet shoulder-width. Deep controlled depth, don't lock out hard.",
-                    tips: ["Crown set first", "Keep lower back glued"]
-                ),
-                ExerciseTemplate(
-                    name: "Seated Leg Curl", muscle: "Hamstrings", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "8–12", weight: 78,
-                    instructions: "Hips down. Curl through a full squeeze.",
-                    tips: ["No hip lift", "Pause at peak"]
-                ),
-                ExerciseTemplate(
-                    name: "Leg Extension", muscle: "Quads", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 123,
-                    instructions: "Full extension with control. Soft knees at top.",
-                    tips: ["Mind-muscle on quads", "Slow negative"]
-                ),
-                ExerciseTemplate(
-                    name: "Standing Calf Raise", muscle: "Calves", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 88,
-                    instructions: "Full stretch at bottom, pause at top.",
-                    tips: ["Straight knees", "Don't bounce"]
-                ),
-                ExerciseTemplate(
-                    name: "Cable Crunch", muscle: "Abs", hasCrownSet: false,
-                    crownRepRange: "", workingSets: 3, workingRepRange: "12–15", weight: 28,
-                    instructions: "Crunch elbows toward knees. Round upper spine.",
-                    tips: ["Pelvis stable", "Squeeze abs hard"]
-                ),
+                exercise("Hack Squat", muscle: "Quads", opener: true),
+                exercise("Leg Extension", muscle: "Quads"),
+                exercise("Lying Hamstring Curl", muscle: "Hamstrings"),
+                exercise("Hip Abductor Machine", muscle: "Glutes"),
+                exercise("Seated Calf Raise", muscle: "Calves"),
+            ]
+        ),
+        WorkoutTemplate(
+            name: "Push",
+            subtitle: programSubtitle,
+            exercises: [
+                exercise("Single-Arm Low-Incline (15°) Hammer Strength Press (/ arm)", muscle: "Chest", opener: true),
+                exercise("Pec Deck Fly", muscle: "Chest"),
+                exercise("Single-Arm Mid-Chest Cable Fly (/ arm)", muscle: "Chest"),
+                exercise("Single-Arm Cable Lateral Raise (/ arm)", muscle: "Side Delts"),
+                exercise("Single-Arm Machine Lateral Raise (/ arm)", muscle: "Side Delts"),
+                exercise("Single-Arm Cable Tricep Pushdown (/ arm)", muscle: "Triceps"),
+                exercise("Single-Arm Cross-Body Cable Tricep Extension (/ arm)", muscle: "Triceps"),
+            ]
+        ),
+        WorkoutTemplate(
+            name: "Pull",
+            subtitle: programSubtitle,
+            exercises: [
+                exercise("Single-Hand Cable Lat Pulldown JPG Style (/ arm)", muscle: "Lats", opener: true),
+                exercise("Chest-Supported T-Bar Row Machine w/ D-Handles", muscle: "Back"),
+                exercise("Seated Cable Row w/ Triangle V-Grip", muscle: "Back"),
+                exercise("Reverse Pec Deck", muscle: "Rear Delts"),
+                exercise("Single-Arm Cable Rear Delt Fly 45° (/ arm)", muscle: "Rear Delts"),
+                exercise("Machine Preacher Curl", muscle: "Biceps"),
+                exercise("Single-Arm Dumbbell Supinating Curl (/ arm)", muscle: "Biceps"),
+            ]
+        ),
+        WorkoutTemplate(
+            name: "Legs B",
+            subtitle: programSubtitle,
+            exercises: [
+                exercise("Dumbbell Romanian Deadlift w/ Straps", muscle: "Hamstrings", opener: true),
+                exercise("Leg Press (High & Wide)", muscle: "Quads"),
+                exercise("Seated Hamstring Curl", muscle: "Hamstrings"),
+                exercise("Hip Abduction + Adduction Superset", muscle: "Glutes"),
+                exercise("Standing/Leg Press Calf Raise", muscle: "Calves"),
             ]
         ),
     ]
+
+    private static func exercise(_ name: String, muscle: String, opener: Bool = false) -> ExerciseTemplate {
+        ExerciseTemplate(
+            name: name,
+            muscle: muscle,
+            hasCrownSet: opener,
+            crownRepRange: opener ? "5" : "",
+            workingSets: 2,
+            workingRepRange: "10-12",
+            weight: 0,
+            instructions: opener
+                ? "Perform a 5-rep feeder set, then two working sets of 10-12 reps. Use a comfortable, pain-free range of motion."
+                : "Perform two controlled sets of 10-12 reps in a comfortable, pain-free range of motion.",
+            tips: opener ? ["5-rep feeder set", "Pain-free range of motion"] : ["Controlled reps", "Pain-free range of motion"]
+        )
+    }
 }
 
-/// 5-day rotation matching EA calendar: Upper A → Lower B → Upper B → Upper C → Lower A.
-/// Pattern: 3 training days, 1 rest (anchored so Jul 11, 2026 = Upper A).
 enum WorkoutRotation {
-    static let order = ["Upper A", "Lower B", "Upper B", "Upper C", "Lower A"]
-
-    private static var anchorDate: Date {
-        var comps = DateComponents()
-        comps.year = 2026
-        comps.month = 7
-        comps.day = 11
-        return Calendar.current.date(from: comps) ?? Date()
-    }
+    static let order = ["Upper", "Lower A", "Push", "Pull", "Legs B"]
 
     static func scheduledName(on date: Date, settings: AppSettings? = nil) -> String? {
         if let settings {
@@ -301,26 +126,19 @@ enum WorkoutRotation {
                 return nil
             }
         }
-        let cal = Calendar.current
-        let day = cal.startOfDay(for: date)
-        let anchor = cal.startOfDay(for: anchorDate)
-        let delta = cal.dateComponents([.day], from: anchor, to: day).day ?? 0
-        guard let ordinal = trainingOrdinal(delta: delta) else { return nil }
-        let idx = ((ordinal % order.count) + order.count) % order.count
-        return order[idx]
+        switch Calendar.current.component(.weekday, from: date) {
+        case 2: return "Upper"
+        case 3: return "Lower A"
+        case 5: return "Push"
+        case 6: return "Pull"
+        case 7: return "Legs B"
+        default: return nil
+        }
     }
 
     static func workoutDay(from days: [WorkoutDay], on date: Date = .now, settings: AppSettings? = nil) -> WorkoutDay? {
         guard let name = scheduledName(on: date, settings: settings) else { return nil }
         return days.first { $0.name == name }
-    }
-
-    /// Training-day index (0 = Upper A on anchor), or nil if rest.
-    private static func trainingOrdinal(delta: Int) -> Int? {
-        let block = ((delta % 4) + 4) % 4
-        if block == 3 { return nil }
-        let q = Int(floor(Double(delta) / 4.0))
-        return q * 3 + block
     }
 }
 
@@ -355,8 +173,8 @@ enum DataSeeder {
 
     static func seedWorkoutLibraryIfNeeded(context: ModelContext) {
         let existing = (try? context.fetch(FetchDescriptor<WorkoutDay>())) ?? []
-        let hasCurrentSplit = existing.contains { $0.name == "Upper A" }
-            && existing.contains { $0.name == "Lower B" }
+        let hasCurrentSplit = existing.contains { $0.name == "Upper" }
+            && existing.contains { $0.name == "Legs B" }
 
         if !existing.isEmpty && !hasCurrentSplit {
             for day in existing { context.delete(day) }
@@ -370,9 +188,10 @@ enum DataSeeder {
         }
 
         let settings = try? context.fetch(FetchDescriptor<AppSettings>()).first
-        if let upperA = try? context.fetch(FetchDescriptor<WorkoutDay>()).first(where: { $0.name == "Upper A" }) {
-            settings?.selectedWorkoutDayID = upperA.id
+        if let upper = try? context.fetch(FetchDescriptor<WorkoutDay>()).first(where: { $0.name == "Upper" }) {
+            settings?.selectedWorkoutDayID = upper.id
         }
+        settings?.programSubtitle = WorkoutLibrary.programSubtitle
 
         assignDefaultSchedulesIfNeeded(context: context)
         try? context.save()
@@ -381,17 +200,32 @@ enum DataSeeder {
     /// Bring workout days in line with current coach prescriptions.
     static func syncEAPrescriptionsIfNeeded(context: ModelContext) {
         let days = (try? context.fetch(FetchDescriptor<WorkoutDay>())) ?? []
-        guard days.contains(where: { $0.name == "Upper A" }) else { return }
+        guard days.contains(where: { $0.name == "Upper" }) else { return }
 
-        var needsSync = false
-        if let upperA = days.first(where: { $0.name == "Upper A" }) {
-            let hasCoachPlan = upperA.exercises.contains { $0.name == "Pull-Ups" }
-                && upperA.exercises.contains { $0.name == "Forearm Reverse Curl" }
-            if !hasCoachPlan || !upperA.subtitle.contains("Upper for Brandon") {
+        let settings = try? context.fetch(FetchDescriptor<AppSettings>()).first
+        var needsSync = settings?.programSubtitle != WorkoutLibrary.programSubtitle
+        for template in WorkoutLibrary.builtIn {
+            guard let day = days.first(where: { $0.name == template.name }) else {
                 needsSync = true
+                continue
             }
-        } else {
-            needsSync = true
+            let exercises = day.exercises.sorted { $0.sortOrder < $1.sortOrder }
+            if day.subtitle != template.subtitle || exercises.count != template.exercises.count {
+                needsSync = true
+                continue
+            }
+            for (stored, prescribed) in zip(exercises, template.exercises) {
+                if stored.name != prescribed.name
+                    || stored.defaultSets != prescribed.totalSets
+                    || stored.defaultReps != prescribed.defaultReps
+                    || stored.defaultWeight != prescribed.weight
+                    || stored.hasCrownSet != prescribed.hasCrownSet
+                    || stored.crownRepRange != prescribed.crownRepRange
+                    || stored.workingRepRange != prescribed.workingRepRange {
+                    needsSync = true
+                    break
+                }
+            }
         }
 
         guard needsSync else { return }
@@ -406,7 +240,7 @@ enum DataSeeder {
             }
         }
 
-        if let settings = try? context.fetch(FetchDescriptor<AppSettings>()).first {
+        if let settings {
             settings.programSubtitle = WorkoutLibrary.programSubtitle
             if settings.programName.isEmpty
                 || settings.programName == "Hypertrophy Block A"
@@ -463,11 +297,11 @@ enum DataSeeder {
     static func assignDefaultSchedulesIfNeeded(context: ModelContext) {
         let days = (try? context.fetch(FetchDescriptor<WorkoutDay>())) ?? []
         let defaults: [String: [Int]] = [
-            "Upper A": [6, 7],
-            "Lower B": [1],
-            "Upper B": [2],
-            "Upper C": [3],
-            "Lower A": [4, 5],
+            "Upper": [2],
+            "Lower A": [3],
+            "Push": [5],
+            "Pull": [6],
+            "Legs B": [7],
         ]
         var changed = false
         for day in days {

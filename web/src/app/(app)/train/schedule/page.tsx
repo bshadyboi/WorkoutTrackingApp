@@ -138,7 +138,7 @@ export default function TrainSchedulePage() {
                     className={`w-full rounded-md border px-3 py-3 text-left ${
                       isActive
                         ? "border-[var(--green)]/50 bg-[var(--green)]/10"
-                        : "border-[var(--border)] bg-[var(--card)] active:bg-white/5"
+                        : "border-[var(--border)] bg-[var(--card)] active:bg-[var(--raised)]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">

@@ -5,12 +5,14 @@ import UIKit
 struct ActiveWorkoutView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \WorkoutSession.startedAt, order: .reverse) private var sessions: [WorkoutSession]
+    @Query private var settings: [AppSettings]
     @Bindable var manager: WorkoutSessionManager
 
     @State private var exerciseIndex = 0
     @State private var showDiscardAlert = false
     @State private var showRestSheet = false
     @State private var showSwapPicker = false
+    @State private var isFormCueExpanded = false
     @FocusState private var focusedField: ActiveWorkoutField?
 
     private var exercises: [ActiveExercise] { manager.exercises }
@@ -30,18 +32,16 @@ struct ActiveWorkoutView: View {
         return exercise.sets.firstIndex(where: { !$0.isCompleted })
     }
 
-    private var currentSet: ActiveSet? {
-        guard let exercise = currentExercise, let setIndex = currentSetIndex,
-              exercise.sets.indices.contains(setIndex) else { return nil }
-        return exercise.sets[setIndex]
+    private var completedSessionSets: Int {
+        exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count }
     }
 
-    private var completedSetsInExercise: Int {
-        currentExercise?.sets.filter(\.isCompleted).count ?? 0
+    private var totalSessionSets: Int {
+        exercises.reduce(0) { $0 + $1.sets.count }
     }
 
-    private var totalSetsInExercise: Int {
-        currentExercise?.sets.count ?? 0
+    private var activeProgramLabel: String {
+        settings.first?.programSubtitle ?? "5-Day Shoulder-Safe ULPPL"
     }
 
     private var otherExerciseNames: Set<String> {
@@ -52,7 +52,7 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color.black.ignoresSafeArea()
+            AppTheme.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -122,6 +122,7 @@ struct ActiveWorkoutView: View {
             }
         }
         .onChange(of: safeExerciseIndex) { _, _ in
+            isFormCueExpanded = false
             manager.syncActiveSetToWatch()
         }
         .onChange(of: PhoneWatchSync.shared.pendingWatchCompleteSet) { _, pending in
@@ -133,6 +134,7 @@ struct ActiveWorkoutView: View {
         .sheet(isPresented: $showSwapPicker) {
             ExercisePickerView(existingNames: otherExerciseNames) { entry in
                 manager.swapExercise(at: safeExerciseIndex, with: entry, pastSessions: Array(sessions))
+                isFormCueExpanded = false
                 showSwapPicker = false
             }
         }
@@ -155,17 +157,17 @@ struct ActiveWorkoutView: View {
 
     private var pausedOverlay: some View {
         ZStack {
-            Color.black.opacity(0.72).ignoresSafeArea()
+            AppTheme.background.opacity(0.72).ignoresSafeArea()
             VStack(spacing: 16) {
                 Image(systemName: "pause.circle.fill")
                     .font(.system(size: 56))
                     .foregroundStyle(EAColor.blue)
                 Text("Workout paused")
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Text("Timer is frozen. Tap resume when you’re back.")
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(white: 0.6))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)
                 Button {
                     manager.resumeWorkout()
@@ -175,10 +177,10 @@ struct ActiveWorkoutView: View {
                         Text("Resume")
                             .fontWeight(.bold)
                     }
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.background)
                     .frame(maxWidth: 220)
                     .padding(.vertical, 14)
-                    .background(EAColor.green)
+                    .background(EAColor.blue)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -191,14 +193,33 @@ struct ActiveWorkoutView: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(spacing: 10) {
+        let progress = totalSessionSets > 0
+            ? Double(completedSessionSets) / Double(totalSessionSets)
+            : 0
+
+        return VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Text(activeProgramLabel)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(AppTheme.primary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(AppTheme.primaryMuted)
+                    .clipShape(Capsule())
+                Spacer(minLength: 4)
+                Text(manager.dayName)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(AppTheme.textSecondary)
+                    .lineLimit(1)
+            }
+
             HStack {
                 Button { showDiscardAlert = true } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color(white: 0.7))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .frame(width: 36, height: 36)
-                        .background(Color(white: 0.12))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -231,7 +252,7 @@ struct ActiveWorkoutView: View {
                             .foregroundStyle(manager.isPaused ? EAColor.yellow : EAColor.blue)
                         Text(manager.formattedElapsed)
                             .font(.system(size: 16, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                             .monospacedDigit()
                     }
                 }
@@ -245,22 +266,45 @@ struct ActiveWorkoutView: View {
                 } label: {
                     Image(systemName: manager.isPaused ? "play.fill" : "pause.fill")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .frame(width: 34, height: 34)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, 8)
             }
+
+            HStack {
+                Text("Session progress")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Spacer()
+                Text("\(completedSessionSets)/\(totalSessionSets) sets")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(AppTheme.textSecondary)
+                    .monospacedDigit()
+            }
+            PremiumProgressBar(
+                value: progress,
+                height: 6,
+                tint: progress >= 1 ? AppTheme.success : AppTheme.primary
+            )
         }
+        .padding(12)
+        .background(AppTheme.card)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
     }
 
     private var exerciseDots: some View {
         HStack(spacing: 6) {
             ForEach(exercises.indices, id: \.self) { index in
                 Circle()
-                    .fill(index == safeExerciseIndex ? EAColor.blue : Color(white: 0.28))
+                    .fill(index == safeExerciseIndex ? EAColor.blue : AppTheme.border)
                     .frame(width: index == safeExerciseIndex ? 9 : 6, height: index == safeExerciseIndex ? 9 : 6)
                     .onTapGesture {
                         withAnimation(.easeInOut(duration: 0.2)) { exerciseIndex = index }
@@ -273,64 +317,116 @@ struct ActiveWorkoutView: View {
 
     private var activeCard: some View {
         let exercise = exercises[safeExerciseIndex]
-        let last = manager.lastSessionByExercise[exercise.name]
         let allDone = !exercise.sets.contains(where: { !$0.isCompleted })
+        let isUnilateral = exercise.name.localizedCaseInsensitiveContains("/ arm")
 
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
-                ExerciseIconView(name: exercise.name, muscle: exercise.muscle, size: 44)
-
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text(exercise.name)
                         .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(EAColor.blue)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .lineLimit(2)
-                    if let last {
-                        Text("Last session: \(last)")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Color(white: 0.55))
-                    } else {
+                    HStack(spacing: 8) {
                         Text(exercise.muscle)
-                            .font(.system(size: 13))
-                            .foregroundStyle(Color(white: 0.55))
-                    }
-                    Text("\(completedSetsInExercise)/\(totalSetsInExercise) sets logged")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(EAColor.blue)
-
-                    Button { showSwapPicker = true } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                            Text("Swap exercise")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(AppTheme.border)
+                            .clipShape(Capsule())
+                        if isUnilateral {
+                            Text("/ arm")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(AppTheme.primary)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(AppTheme.primaryMuted)
+                                .clipShape(Capsule())
                         }
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(EAColor.blue)
                     }
-                    .buttonStyle(.plain)
-                }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.18)) {
+                                isFormCueExpanded.toggle()
+                            }
+                        } label: {
+                            HStack(spacing: 7) {
+                                Image(systemName: "info.circle")
+                                    .font(.system(size: 12, weight: .semibold))
+                                Text("Form Cue")
+                                    .font(.system(size: 12, weight: .semibold))
+                                Spacer()
+                                Image(systemName: isFormCueExpanded ? "chevron.up" : "chevron.down")
+                                    .font(.system(size: 10, weight: .bold))
+                            }
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 9)
+                            .background(AppTheme.border)
+                            .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
 
+                        if isFormCueExpanded {
+                            Text(exercise.instructions.isEmpty ? "No form cue available." : exercise.instructions)
+                                .font(.system(size: 13))
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(AppTheme.surface)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                    }
+                }
                 Spacer(minLength: 0)
-                WatchDemoButton(videoURL: exercise.videoURL, compact: true)
+                Menu {
+                    Button {
+                        showSwapPicker = true
+                    } label: {
+                        Label("Swap exercise", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    if let videoURL = URL(string: exercise.videoURL), !exercise.videoURL.isEmpty {
+                        Link(destination: videoURL) {
+                            Label("Watch demo", systemImage: "play.rectangle")
+                        }
+                    }
+                    if !allDone {
+                        Button {
+                            manager.addSet(toExerciseIndex: safeExerciseIndex)
+                        } label: {
+                            Label("Add set", systemImage: "plus")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .frame(width: 40, height: 40)
+                        .background(AppTheme.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(AppTheme.border, lineWidth: 1)
+                        )
+                }
+                .accessibilityLabel("Exercise options")
             }
 
-            prescriptionLines(for: exercise)
-
-            // Column headers
             HStack(spacing: 6) {
-                Text("Set")
-                    .frame(width: 32, alignment: .leading)
-                Text("Prev")
-                    .frame(width: 52, alignment: .leading)
-                Text("lbs")
+                Text("SET")
+                    .frame(width: 42, alignment: .leading)
+                Text("PREVIOUS")
+                    .frame(width: 72, alignment: .leading)
+                Text("LBS")
                     .frame(maxWidth: .infinity)
-                Text("Reps")
+                Text("REPS")
                     .frame(maxWidth: .infinity)
-                Text("RIR")
-                    .frame(width: 40)
-                Spacer().frame(width: 30)
+                Spacer().frame(width: 40)
             }
             .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(Color(white: 0.45))
+            .foregroundStyle(AppTheme.textSecondary)
             .padding(.horizontal, 8)
 
             VStack(spacing: 6) {
@@ -364,22 +460,15 @@ struct ActiveWorkoutView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
-            } else {
-                Button {
-                    manager.addSet(toExerciseIndex: safeExerciseIndex)
-                } label: {
-                    Text("+ Add Set (2:00 rest)")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(EAColor.blue)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                }
-                .buttonStyle(.plain)
             }
         }
         .padding(16)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
         .gesture(
             DragGesture(minimumDistance: 40)
                 .onEnded { value in
@@ -392,43 +481,45 @@ struct ActiveWorkoutView: View {
         )
     }
 
-    @ViewBuilder
-    private func prescriptionLines(for exercise: ActiveExercise) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if exercise.hasCrownSet {
-                Text("👑 1 crown set · 4:00 rest")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color(white: 0.5))
-                let working = max(exercise.plannedSetCount - 1, 0)
-                if working > 0 {
-                    Text("\(working) working sets · 3:00 rest")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color(white: 0.5))
-                }
-            } else {
-                Text("\(exercise.plannedSetCount) sets · 3:00 rest")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color(white: 0.5))
-            }
-        }
-    }
-
     private func setTableRow(exercise: ActiveExercise, setIndex: Int, isActive: Bool) -> some View {
         let set = exercise.sets[setIndex]
         let ei = safeExerciseIndex
         let canComplete = setIndex == currentSetIndex || set.isCompleted
+        let workingSetNumber = set.setNumber - (exercise.hasCrownSet ? 1 : 0)
+        let setLabel = set.isCrown ? "F1" : "W\(workingSetNumber)"
 
         return HStack(spacing: 6) {
-            Text(set.displayLabel)
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .foregroundStyle(set.isCrown ? EAColor.yellow : Color(white: 0.6))
-                .frame(width: 32, alignment: .leading)
+            Menu {
+                Section("Reps in reserve") {
+                    Button("3 RIR") { manager.exercises[ei].sets[setIndex].rir = 3 }
+                    Button("2 RIR") { manager.exercises[ei].sets[setIndex].rir = 2 }
+                    Button("1 RIR") { manager.exercises[ei].sets[setIndex].rir = 1 }
+                    Button("0 RIR") { manager.exercises[ei].sets[setIndex].rir = 0 }
+                    Button("Clear RIR") { manager.exercises[ei].sets[setIndex].rir = nil }
+                }
+            } label: {
+                VStack(spacing: 1) {
+                    Text(setLabel)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    if let rir = set.rir {
+                        Text("RIR \(rir)")
+                            .font(.system(size: 8, weight: .semibold))
+                    }
+                }
+                .foregroundStyle(set.isCrown ? AppTheme.primary : AppTheme.textSecondary)
+                .frame(width: 42, height: 40)
+                .background(set.isCrown ? AppTheme.primary.opacity(0.15) : AppTheme.surface)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Tap to set reps in reserve")
 
             Text(set.previousLabel ?? "—")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .foregroundStyle(Color(white: 0.45))
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .foregroundStyle(AppTheme.textSecondary)
+                .monospacedDigit()
                 .lineLimit(1)
-                .frame(width: 52, alignment: .leading)
+                .frame(width: 72, alignment: .leading)
 
             SetValueField(
                 value: Binding(
@@ -453,26 +544,6 @@ struct ActiveWorkoutView: View {
             .frame(maxWidth: .infinity)
 
             Button {
-                let next: Int?
-                switch set.rir {
-                case nil: next = 3
-                case 3: next = 2
-                case 2: next = 1
-                case 1: next = 0
-                default: next = nil
-                }
-                manager.exercises[ei].sets[setIndex].rir = next
-            } label: {
-                Text(set.rir.map(String.init) ?? "—")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(set.rir == nil ? Color(white: 0.45) : .white)
-                    .frame(width: 40, height: 34)
-                    .background(Color(white: 0.14))
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            }
-            .buttonStyle(.plain)
-
-            Button {
                 if set.isCompleted {
                     manager.exercises[ei].sets[setIndex].isCompleted = false
                     manager.handleSetToggle(exerciseIndex: ei, setIndex: setIndex, isCompleted: false)
@@ -480,25 +551,34 @@ struct ActiveWorkoutView: View {
                     logSet(at: setIndex)
                 }
             } label: {
-                Image(systemName: set.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 18))
-                    .foregroundStyle(set.isCompleted ? EAColor.green : (isActive ? EAColor.blue : Color(white: 0.35)))
+                Image(systemName: set.isCompleted ? "checkmark" : "circle")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(set.isCompleted ? AppTheme.onPrimary : AppTheme.textSecondary)
+                    .frame(width: 40, height: 44)
+                    .background(set.isCompleted ? AppTheme.success : AppTheme.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(set.isCompleted ? AppTheme.success : AppTheme.border, lineWidth: 1)
+                    )
             }
             .buttonStyle(.plain)
-            .frame(width: 30)
             .disabled(!canComplete && !set.isCompleted)
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 8)
+        .padding(.vertical, 4)
         .background(
             set.isCompleted
-                ? EAColor.green.opacity(0.08)
-                : (isActive ? EAColor.blue.opacity(0.12) : Color(white: 0.08))
+                ? AppTheme.success.opacity(0.08)
+                : (isActive ? AppTheme.primary.opacity(0.08) : Color.clear)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(isActive ? EAColor.blue.opacity(0.45) : Color.clear, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(
+                    set.isCompleted ? AppTheme.success.opacity(0.24) : (isActive ? AppTheme.primary.opacity(0.3) : Color.clear),
+                    lineWidth: 1
+                )
         )
     }
 
@@ -528,12 +608,12 @@ struct ActiveWorkoutView: View {
                                     }
                                     Text(exercise.name)
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(AppTheme.textPrimary)
                                         .lineLimit(2)
                                         .frame(width: 110, alignment: .leading)
                                     Text("\(exercise.sets.count) sets")
                                         .font(.caption2)
-                                        .foregroundStyle(Color(white: 0.5))
+                                        .foregroundStyle(AppTheme.textSecondary)
                                 }
                                 .padding(12)
                                 .background(EAColor.card)
@@ -549,7 +629,7 @@ struct ActiveWorkoutView: View {
 
     private var emptyState: some View {
         Text("No exercises in this session.")
-            .foregroundStyle(Color(white: 0.55))
+            .foregroundStyle(AppTheme.textSecondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 40)
     }
@@ -563,7 +643,7 @@ struct ActiveWorkoutView: View {
 
             VStack(spacing: 0) {
                 Capsule()
-                    .fill(Color(white: 0.35))
+                    .fill(AppTheme.border)
                     .frame(width: 40, height: 4)
                     .padding(.top, 10)
                     .padding(.bottom, 14)
@@ -573,10 +653,10 @@ struct ActiveWorkoutView: View {
                         Text("REST")
                             .font(.system(size: 11, weight: .bold))
                             .tracking(1.2)
-                            .foregroundStyle(Color(white: 0.55))
+                            .foregroundStyle(AppTheme.textSecondary)
                         Text(currentExercise?.name ?? manager.dayName)
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                             .lineLimit(1)
                         Text("\(manager.restTimer.totalSeconds / 60):\(String(format: "%02d", manager.restTimer.totalSeconds % 60)) MIN")
                             .font(.caption.weight(.bold))
@@ -587,7 +667,7 @@ struct ActiveWorkoutView: View {
 
                     ZStack {
                         Circle()
-                            .stroke(Color(white: 0.16), lineWidth: 8)
+                            .stroke(AppTheme.border, lineWidth: 8)
                             .frame(width: 88, height: 88)
                         Circle()
                             .trim(from: 0, to: progress)
@@ -597,11 +677,11 @@ struct ActiveWorkoutView: View {
                         VStack(spacing: 2) {
                             Text(manager.restTimer.formattedRemaining(at: context.date))
                                 .font(.system(size: 22, weight: .bold, design: .monospaced))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                                 .monospacedDigit()
                             Text("REMAINING")
                                 .font(.system(size: 8, weight: .bold))
-                                .foregroundStyle(Color(white: 0.45))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                     }
 
@@ -615,7 +695,7 @@ struct ActiveWorkoutView: View {
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(EAColor.blue)
                                 .frame(width: 56, height: 32)
-                                .background(Color(white: 0.14))
+                                .background(AppTheme.surface)
                                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -625,9 +705,9 @@ struct ActiveWorkoutView: View {
                         } label: {
                             Text("−15s")
                                 .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(Color(white: 0.7))
+                                .foregroundStyle(AppTheme.textSecondary)
                                 .frame(width: 56, height: 32)
-                                .background(Color(white: 0.14))
+                                .background(AppTheme.surface)
                                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -639,11 +719,11 @@ struct ActiveWorkoutView: View {
                         } label: {
                             Text("SKIP")
                                 .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                                 .frame(width: 56, height: 32)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                                        .stroke(AppTheme.textPrimary.opacity(0.25), lineWidth: 1)
                                 )
                         }
                         .buttonStyle(.plain)

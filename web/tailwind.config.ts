@@ -9,8 +9,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: "var(--bg)",
+        foreground: "var(--text)",
+        canvas: "var(--bg)",
+        surface: "var(--surface)",
+        card: "var(--card)",
+        border: "var(--border)",
+        cobalt: "var(--blue)",
+        emerald: "var(--green)",
       },
       fontFamily: {
         sans: ["var(--font-body)", "Helvetica Neue", "Arial", "system-ui", "sans-serif"],

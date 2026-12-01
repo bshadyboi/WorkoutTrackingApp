@@ -18,6 +18,8 @@ import {
   type DraftSet,
 } from "@/lib/sessionDraft";
 import { formatPrescription, setTargetLabel } from "@/lib/workouts";
+import { getProgram } from "@/lib/programs";
+import { getActiveProgramId } from "@/lib/workoutsClient";
 import {
   IconCheck,
   IconMore,
@@ -256,6 +258,20 @@ export function WorkoutLogger({
   const [error, setError] = useState("");
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [elapsed, setElapsed] = useState(0);
+  const [programLabel, setProgramLabel] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    void getActiveProgramId()
+      .then((id) => {
+        if (!cancelled) setProgramLabel(getProgram(id).name);
+      })
+      .catch((cause) => {
+        console.error("Could not load the active training program", cause);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [online, setOnline] = useState(true);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [nameOverrides, setNameOverrides] = useState<Record<string, string>>(
@@ -1407,56 +1423,77 @@ export function WorkoutLogger({
         className="session-header sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--surface)] px-5 pb-3"
         style={{ paddingTop: "max(14px, env(safe-area-inset-top, 0px))" }}
       >
-        <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={requestLeave}
-            className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-[var(--card-2)] text-[var(--muted)]"
-            aria-label="Close"
-          >
-            <IconX size={18} />
-          </button>
-          <div className="min-w-0 text-center">
-            <p className="truncate text-sm font-bold">{sessionDayName}</p>
-            <p className="font-mono text-[22px] font-extrabold leading-tight tabular-nums tracking-tight">
-              {timerText}
-            </p>
-            <p className="text-[11px] font-semibold text-[var(--muted)]">
-              {estimateLeft}
+        <div className="session-overview">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={requestLeave}
+              className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-[var(--card-2)] text-[var(--muted)]"
+              aria-label="Close"
+            >
+              <IconX size={18} />
+            </button>
+            <div className="min-w-0 flex-1 text-center">
+              <span className="session-program-badge">
+                {programLabel || "Training plan"}
+              </span>
+              <p className="mt-1 truncate text-sm font-bold">{sessionDayName}</p>
+              <p className="font-mono text-[22px] font-extrabold leading-tight tabular-nums tracking-tight">
+                {timerText}
+              </p>
+              <p className="text-[11px] font-semibold text-[var(--muted)]">
+                Estimated · {estimateLeft}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={requestFinish}
+              disabled={saving}
+              className="flex h-[42px] items-center rounded-xl bg-[var(--accent)] px-4 text-[14.5px] font-extrabold text-[var(--on-accent)]"
+            >
+              {saving ? "…" : "Finish"}
+            </button>
+          </div>
+          <div className="mt-3 flex items-center gap-2.5">
+            <div
+              className="progress-track h-2 flex-1"
+              role="progressbar"
+              aria-label="Workout set progress"
+              aria-valuemin={0}
+              aria-valuemax={mainProgress.total}
+              aria-valuenow={mainProgress.done}
+            >
+              <div
+                className={`progress-fill transition-[width] ${
+                  mainProgress.total > 0 &&
+                  mainProgress.done === mainProgress.total
+                    ? "bg-[var(--green)]"
+                    : "bg-[var(--blue)]"
+                }`}
+                style={{
+                  width: `${mainProgress.total ? Math.round((mainProgress.done / mainProgress.total) * 100) : 0}%`,
+                }}
+              />
+            </div>
+            <p className="shrink-0 text-[11px] font-bold tabular-nums text-[var(--muted)]">
+              {mainProgress.done}/{mainProgress.total} ·{" "}
+              {mainProgress.total
+                ? Math.round((mainProgress.done / mainProgress.total) * 100)
+                : 0}
+              %
             </p>
           </div>
-          <button
-            type="button"
-            onClick={requestFinish}
-            disabled={saving}
-            className="flex h-[42px] items-center rounded-full bg-[var(--accent)] px-5 text-[14.5px] font-extrabold text-[var(--on-accent)]"
-          >
-            {saving ? "…" : "Finish"}
-          </button>
         </div>
         {!online ? (
           <p className="mt-2 text-center text-[11px] font-bold text-[var(--yellow)]" role="status">
             Offline · finish to queue this workout for upload
           </p>
         ) : null}
-        <div className="mt-2.5 flex items-center gap-2.5">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--border-solid)]">
-            <div
-              className="h-full rounded-full bg-[var(--green)] transition-[width]"
-              style={{
-                width: `${mainProgress.total ? Math.round((mainProgress.done / mainProgress.total) * 100) : 0}%`,
-              }}
-            />
-          </div>
-          <p className="shrink-0 text-[11px] font-bold tabular-nums text-[var(--muted)]">
-            {mainProgress.done} of {mainProgress.total} sets
-          </p>
-        </div>
       </div>
 
       {prToast ? (
         <div
-          className="fixed left-1/2 z-40 w-[min(92vw,360px)] -translate-x-1/2 rounded-md border border-[var(--green)]/50 bg-[#14261a] px-4 py-3 shadow-lg"
+          className="fixed left-1/2 z-40 w-[min(92vw,360px)] -translate-x-1/2 rounded-2xl border border-[var(--green)]/50 bg-[var(--card)] px-4 py-3 shadow-lg"
           style={{
             top: "max(72px, calc(env(safe-area-inset-top, 0px) + 56px))",
           }}
@@ -1465,7 +1502,7 @@ export function WorkoutLogger({
           <p className="text-sm font-bold text-[var(--green)]">
             {prToast.title}
           </p>
-          <p className="mt-0.5 text-xs text-white/80">{prToast.detail}</p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">{prToast.detail}</p>
         </div>
       ) : null}
 
@@ -1529,7 +1566,7 @@ export function WorkoutLogger({
                     <button
                       type="button"
                       onClick={() => setWarmupDone(ex.id, !done)}
-                      className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-1.5 py-2.5 text-left active:bg-white/5"
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1.5 py-2.5 text-left active:bg-[var(--raised)]"
                       aria-pressed={done}
                     >
                       <span
@@ -1625,7 +1662,7 @@ export function WorkoutLogger({
           return (
             <section
               key={ex.id}
-              className="logger-card space-y-3 rounded-md border border-[var(--border-solid)] bg-[var(--card)] p-4"
+              className="logger-card space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
             >
               <div className="logger-card-header">
                 <div className="exercise-heading">
@@ -1645,13 +1682,16 @@ export function WorkoutLogger({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-[17px] font-bold leading-snug">
                         {name}
                       </h2>
-                      <span className="rounded-[4px] bg-[var(--card-2)] px-2 py-0.5 text-[11px] font-bold text-[var(--muted)]">
+                      <span className="exercise-muscle-pill">
                         {ex.muscle}
                       </span>
+                      {oneSided(ex) ? (
+                        <span className="exercise-side-pill">/ arm</span>
+                      ) : null}
                     </div>
                     {prescriptionNotes.length ? (
                       <div className="mt-1.5 space-y-0.5">
@@ -1699,9 +1739,10 @@ export function WorkoutLogger({
                       </p>
                     ) : null}
                     {cat?.notes ? (
-                      <p className="mt-1 text-[12px] text-[var(--yellow)]">
-                        {cat.notes}
-                      </p>
+                      <details className="form-cue">
+                        <summary>Form cues</summary>
+                        <p>{cat.notes}</p>
+                      </details>
                     ) : null}
                   </div>
                 </div>
@@ -1787,10 +1828,10 @@ export function WorkoutLogger({
                 </div>
               ) : (
                 <div>
-                  <div className="grid grid-cols-[36px_minmax(0,1fr)_64px_56px_44px] items-center gap-1.5 px-0.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--dim)]">
+                  <div className="grid grid-cols-[36px_minmax(0,1fr)_72px_56px_44px] items-center gap-1.5 px-0.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
                     <span title="Tap set # to mark warm-up">Set</span>
                     <span>Previous</span>
-                    <span className="text-center">lbs</span>
+                    <span className="text-center">Weight</span>
                     <span className="text-center">Reps</span>
                     <span></span>
                   </div>
@@ -1860,13 +1901,16 @@ export function WorkoutLogger({
                       <div key={set.setNumber}>
                         {ntDay && suggestion && !set.isWarmup && <details className="set-target-detail"><summary>{historyIndex === 0 ? "Top set" : "Second working set"} target · {targetLabel}</summary><p>{suggestion.detail}</p>{sided && suggestionR && <p>Right: {suggestionR.detail}</p>}</details>}
                         <div
-                          className={`grid grid-cols-[36px_minmax(0,1fr)_64px_56px_44px] items-center gap-1.5 rounded-md px-0.5 py-1.5 ${
+                          className={`set-row grid grid-cols-[36px_minmax(0,1fr)_72px_56px_44px] items-center gap-1.5 ${
                             set.completed
                               ? set.isWarmup
                                 ? "bg-[var(--yellow)]/[0.07]"
                                 : "bg-[var(--green)]/[0.07]"
                               : ""
                           } ${set.isWarmup && !set.completed ? "opacity-80" : ""}`}
+                          data-completed={set.completed && !set.isWarmup}
+                          data-warmup={set.isWarmup}
+                          data-feeder={ex.has_crown_set && i === 0 && !set.isWarmup}
                         >
                           <button
                             type="button"
@@ -1878,16 +1922,18 @@ export function WorkoutLogger({
                             onClick={() =>
                               updateSet(ex.id, i, { isWarmup: !set.isWarmup })
                             }
-                            className={`mx-auto flex h-[30px] w-[30px] items-center justify-center rounded-full text-[13px] font-extrabold ${
+                            className={`mx-auto flex h-[30px] w-[32px] items-center justify-center rounded-full text-[11px] font-extrabold ${
                               set.isWarmup
                                 ? "bg-[var(--yellow)]/15 text-[var(--yellow)]"
+                                : ex.has_crown_set && i === 0
+                                  ? "feeder-badge"
                                 : "bg-[var(--card-2)] text-[var(--text)]"
                             }`}
                           >
                             {set.isWarmup
                               ? "W"
                               : ex.has_crown_set && i === 0
-                                ? "1"
+                                ? "F1"
                                 : set.setNumber}
                           </button>
                           <div className="min-w-0">
@@ -1958,7 +2004,7 @@ export function WorkoutLogger({
                                     </span>
                                     <input
                                       aria-label={`${side === "L" ? "Left" : "Right"} weight`}
-                                      className="h-9 w-full rounded-md border border-[var(--border-solid)] bg-[var(--field)] pl-4 pr-1 text-center text-[14px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)]"
+                                      className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] pl-4 pr-1 text-center text-[14px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                                       inputMode="decimal"
                                       value={
                                         side === "L"
@@ -1983,7 +2029,7 @@ export function WorkoutLogger({
                                   <input
                                     key={side}
                                     aria-label={`${side === "L" ? "Left" : "Right"} reps`}
-                                    className="h-9 w-full rounded-md border border-[var(--border-solid)] bg-[var(--field)] px-1 text-center text-[14px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)]"
+                                    className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-1 text-center text-[14px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                                     inputMode="numeric"
                                     value={
                                       side === "L"
@@ -2006,7 +2052,7 @@ export function WorkoutLogger({
                           ) : (
                             <>
                               <input
-                                className="h-11 w-full rounded-md border border-[var(--border-solid)] bg-[var(--field)] px-1 text-center text-[15px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)]"
+                                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-1 text-center text-[15px] font-bold tabular-nums text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                                 inputMode="decimal"
                                 value={set.weight}
                                 onChange={(e) =>
@@ -2016,7 +2062,7 @@ export function WorkoutLogger({
                                 }
                               />
                               <input
-                                className="h-11 w-full rounded-md border border-[var(--border-solid)] bg-[var(--field)] px-1 text-center text-[15px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)]"
+                                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-1 text-center text-[15px] font-bold tabular-nums text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                                 inputMode="numeric"
                                 value={set.reps}
                                 onChange={(e) =>
@@ -2028,14 +2074,13 @@ export function WorkoutLogger({
                           <button
                             type="button"
                             aria-label={
-                              set.completed ? "Set done" : "Mark set done"
-                            }
-                            onClick={() => toggleComplete(ex, i)}
-                            className={`mx-auto flex h-10 w-10 items-center justify-center rounded-md ${
                               set.completed
-                                ? "bg-[var(--green)] text-[var(--on-green)]"
-                                : "bg-[var(--card-2)] text-[var(--dim)]"
-                            }`}
+                                ? "Undo completed set"
+                                : "Mark set done"
+                            }
+                            aria-pressed={set.completed}
+                            onClick={() => toggleComplete(ex, i)}
+                            className="set-complete-button mx-auto"
                           >
                             <IconCheck size={18} />
                           </button>
@@ -2294,7 +2339,7 @@ export function WorkoutLogger({
         <button
           type="button"
           onClick={() => setShowAdd(true)}
-          className="w-full rounded-md border border-dashed border-[var(--border-solid)] py-3.5 text-[14px] font-bold text-[var(--blue)] active:bg-white/5"
+          className="w-full rounded-xl border border-dashed border-[var(--border-solid)] py-3.5 text-[14px] font-bold text-[var(--blue)] active:bg-[var(--blue-dim)]"
         >
           + Add exercise
         </button>

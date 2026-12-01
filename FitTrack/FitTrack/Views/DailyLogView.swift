@@ -48,7 +48,7 @@ struct DailyLogView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color.black.ignoresSafeArea()
+            AppTheme.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -122,9 +122,9 @@ struct DailyLogView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color(white: 0.7))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .frame(width: 36, height: 36)
-                    .background(Color(white: 0.12))
+                    .background(AppTheme.surface)
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
@@ -134,10 +134,10 @@ struct DailyLogView: View {
             VStack(spacing: 2) {
                 Text("Daily Log")
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Text(Date.now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                     .font(.system(size: 12))
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
 
             Spacer()
@@ -176,10 +176,10 @@ struct DailyLogView: View {
     private func statusChip(_ text: String, ok: Bool) -> some View {
         Text(text)
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(ok ? EAColor.green : Color(white: 0.55))
+            .foregroundStyle(ok ? EAColor.green : AppTheme.textSecondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(Color(white: 0.12))
+            .background(AppTheme.surface)
             .clipShape(Capsule())
     }
 
@@ -189,7 +189,7 @@ struct DailyLogView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             content()
         }
         .padding(14)
@@ -207,17 +207,17 @@ struct DailyLogView: View {
         HStack {
             Text(label)
                 .font(.system(size: 14))
-                .foregroundStyle(Color(white: 0.65))
+                .foregroundStyle(AppTheme.textSecondary)
             Spacer()
             TextField("0", text: text)
                 .keyboardType(keyboard)
                 .multilineTextAlignment(.trailing)
                 .font(.system(size: 16, weight: .semibold, design: .monospaced))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .frame(width: 96)
                 .padding(.vertical, 8)
                 .padding(.horizontal, 10)
-                .background(Color(white: 0.12))
+                .background(AppTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .focused($focused, equals: field)
         }
@@ -227,13 +227,13 @@ struct DailyLogView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
             TextField(label, text: text, axis: .vertical)
                 .lineLimit(2...4)
                 .font(.system(size: 14))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .padding(10)
-                .background(Color(white: 0.12))
+                .background(AppTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .focused($focused, equals: field)
         }
@@ -247,7 +247,7 @@ struct DailyLogView: View {
                 Text(didSave ? "Saved" : "Save daily log")
                     .font(.system(size: 17, weight: .bold))
             }
-            .foregroundStyle(.black)
+            .foregroundStyle(AppTheme.background)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background(didSave ? EAColor.green : EAColor.blue)
@@ -393,17 +393,17 @@ struct WeeklyDailyLogSummaryView: View {
                     .foregroundStyle(EAColor.green)
                 Text("This week")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text("\(weekLogs.count) days logged")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
 
             if weekLogs.isEmpty {
                 Text("No daily logs yet this week — save today to start the streak.")
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             } else {
                 HStack(spacing: 10) {
                     metric(
@@ -420,7 +420,7 @@ struct WeeklyDailyLogSummaryView: View {
                 if stretchGoalDays > 0 {
                     Text("\(stretchGoalDays) day\(stretchGoalDays == 1 ? "" : "s") hit the 15k stretch goal")
                         .font(.system(size: 12))
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
             }
         }
@@ -438,15 +438,15 @@ struct WeeklyDailyLogSummaryView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(value)
                 .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             Text(label)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Color(white: 0.45))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
         .padding(.horizontal, 10)
-        .background(Color(white: 0.12))
+        .background(AppTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

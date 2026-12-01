@@ -65,7 +65,7 @@ struct NutritionView: View {
             .padding(.top, 4)
             .padding(.bottom, 28)
         }
-        .background(Color.black)
+        .background(AppTheme.background)
         .sheet(isPresented: $showManualLog) { ManualMealLogView(targetDay: selectedDay) }
         .sheet(isPresented: $showGoals) { nutritionGoalsSheet }
         .sheet(isPresented: $showCopyDay) { copyDaySheet }
@@ -92,13 +92,13 @@ struct NutritionView: View {
         HStack {
             Text(Calendar.current.isDateInToday(selectedDay) ? "Today" : selectedDay.formatted(.dateTime.month(.abbreviated).day()))
                 .font(.system(size: 28, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             Spacer()
             Button { showGoals = true } label: {
                 Text("📅")
                     .font(.system(size: 16))
                     .frame(width: 36, height: 36)
-                    .background(Color(white: 0.14))
+                    .background(AppTheme.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.plain)
@@ -115,9 +115,9 @@ struct NutritionView: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .frame(width: 28, height: 28)
-                    .background(Color(white: 0.16))
+                    .background(AppTheme.surface)
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
@@ -131,10 +131,10 @@ struct NutritionView: View {
                     VStack(spacing: 4) {
                         Text(day.formatted(.dateTime.weekday(.narrow)))
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(Color(white: 0.45))
+                            .foregroundStyle(AppTheme.textSecondary)
                         Text("\(cal.component(.day, from: day))")
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                         if hasLog {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 9, weight: .bold))
@@ -145,7 +145,7 @@ struct NutritionView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(Color(white: 0.12))
+                    .background(AppTheme.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -160,9 +160,9 @@ struct NutritionView: View {
             } label: {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .frame(width: 28, height: 28)
-                    .background(Color(white: 0.16))
+                    .background(AppTheme.surface)
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
@@ -196,10 +196,10 @@ struct NutritionView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("\(value) / \(goal)\(unit)")
                 .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             Text(label)
                 .font(.system(size: 12))
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
             PremiumProgressBar(value: progress(value, goal: goal), height: 5, tint: EAColor.green)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,16 +227,16 @@ struct NutritionView: View {
             HStack {
                 Text("💧 Water")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 HStack(spacing: 2) {
                     ForEach([("oz", 0), ("mL", 1), ("L", 2)], id: \.1) { label, idx in
                         Button(label) { waterUnit = idx }
                             .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(waterUnit == idx ? EAColor.blue : Color(white: 0.5))
+                            .foregroundStyle(waterUnit == idx ? EAColor.blue : AppTheme.textSecondary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 4)
-                            .background(waterUnit == idx ? Color(white: 0.18) : Color.clear)
+                            .background(waterUnit == idx ? AppTheme.cardElevated : Color.clear)
                             .clipShape(Capsule())
                     }
                 }
@@ -244,7 +244,7 @@ struct NutritionView: View {
 
             Text("\(displayAmount) · \(Int(waterLog.progress * 100))%")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
 
             PremiumProgressBar(value: waterLog.progress, height: 7, tint: EAColor.green)
 
@@ -265,7 +265,7 @@ struct NutritionView: View {
             HStack {
                 Text("🚶 Steps")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Button {
                     Task { await health.refresh() }
@@ -279,7 +279,7 @@ struct NutritionView: View {
 
             Text(health.stepsToday > 0 ? health.stepsToday.formatted() : "—")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         }
         .padding(12)
@@ -295,7 +295,7 @@ struct NutritionView: View {
                 .foregroundStyle(title == "reset" ? EAColor.blue : .white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-                .background(Color(white: 0.14))
+                .background(AppTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -308,7 +308,7 @@ struct NutritionView: View {
             Button { showMealPhotoScan = true } label: {
                 Label("Snap a meal", systemImage: "camera.fill")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
                     .background(EAColor.blue)
@@ -319,7 +319,7 @@ struct NutritionView: View {
             Button { showBarcodeScanner = true } label: {
                 Label("Scan", systemImage: "barcode.viewfinder")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
                     .background(EAColor.blue)
@@ -334,7 +334,7 @@ struct NutritionView: View {
             HStack {
                 Text("Quick log")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 if let flash = relogFlash {
                     Text(flash)
@@ -365,9 +365,9 @@ struct NutritionView: View {
                         Spacer()
                         Text("+\(entriesForDay(yesterday).reduce(0) { $0 + $1.calories }) cal")
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(Color(white: 0.55))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
                     .background(EAColor.card)
@@ -390,17 +390,17 @@ struct NutritionView: View {
                                             .foregroundStyle(EAColor.green)
                                         Text(meal.name)
                                             .font(.system(size: 13, weight: .semibold))
-                                            .foregroundStyle(.white)
+                                            .foregroundStyle(AppTheme.textPrimary)
                                             .lineLimit(1)
                                     }
                                     Text("\(meal.calories) cal · \(meal.proteinG)P")
                                         .font(.system(size: 11))
-                                        .foregroundStyle(Color(white: 0.5))
+                                        .foregroundStyle(AppTheme.textSecondary)
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 10)
                                 .frame(minWidth: 120, alignment: .leading)
-                                .background(Color(white: 0.12))
+                                .background(AppTheme.surface)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -424,7 +424,7 @@ struct NutritionView: View {
             if recentMeals.isEmpty && settings.favoriteMeals.isEmpty {
                 Text("Log a meal once — it’ll show up here for one-tap re-log. Star meals to pin favorites.")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             } else if !recentMeals.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -435,20 +435,20 @@ struct NutritionView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(meal.mealName)
                                         .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(AppTheme.textPrimary)
                                         .lineLimit(1)
                                     Text("\(meal.calories) cal · \(meal.proteinG)P")
                                         .font(.system(size: 11))
-                                        .foregroundStyle(Color(white: 0.5))
+                                        .foregroundStyle(AppTheme.textSecondary)
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 10)
                                 .frame(minWidth: 120, alignment: .leading)
-                                .background(Color(white: 0.12))
+                                .background(AppTheme.surface)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                                        .stroke(AppTheme.textPrimary.opacity(0.08), lineWidth: 1)
                                 )
                             }
                             .buttonStyle(.plain)
@@ -491,13 +491,13 @@ struct NutritionView: View {
                 Spacer()
                 Button("Manual entry") { showManualLog = true }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
 
             if dayEntries.isEmpty {
                 Text("No meals logged for this day yet.")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.vertical, 8)
             } else {
                 ForEach(order, id: \.self) { slot in
@@ -507,11 +507,11 @@ struct NutritionView: View {
                             HStack {
                                 Text(slot.title)
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(AppTheme.textPrimary)
                                 Spacer()
                                 Text("\(cals) cal")
                                     .font(.system(size: 13))
-                                    .foregroundStyle(Color(white: 0.5))
+                                    .foregroundStyle(AppTheme.textSecondary)
                             }
                             ForEach(items) { entry in
                                 mealRow(entry)
@@ -529,10 +529,10 @@ struct NutritionView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.mealName)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Text("\(entry.calories) cal · \(entry.proteinG)P \(entry.carbsG)C \(entry.fatG)F")
                     .font(.system(size: 12))
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer(minLength: 0)
             Button {
@@ -545,7 +545,7 @@ struct NutritionView: View {
             } label: {
                 Image(systemName: isFavorite ? "star.fill" : "star")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isFavorite ? EAColor.green : Color(white: 0.45))
+                    .foregroundStyle(isFavorite ? EAColor.green : AppTheme.textSecondary)
                     .frame(width: 28, height: 28)
             }
             .buttonStyle(.plain)
@@ -555,9 +555,9 @@ struct NutritionView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .frame(width: 28, height: 28)
-                    .background(Color(red: 0.75, green: 0.2, blue: 0.2))
+                    .background(AppTheme.danger)
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
             .buttonStyle(.plain)
@@ -768,10 +768,10 @@ struct NutritionView: View {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                                                 .font(.system(size: 16, weight: .semibold))
-                                                .foregroundStyle(.white)
+                                                .foregroundStyle(AppTheme.textPrimary)
                                             Text("\(meals.count) meals · \(cals) cal")
                                                 .font(.caption)
-                                                .foregroundStyle(Color(white: 0.5))
+                                                .foregroundStyle(AppTheme.textSecondary)
                                         }
                                         Spacer()
                                         Image(systemName: "plus.circle.fill")
@@ -790,13 +790,13 @@ struct NutritionView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .background(Color.black)
+            .background(AppTheme.background)
             .navigationTitle("Copy Day")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Close") { showCopyDay = false }
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
             }
         }

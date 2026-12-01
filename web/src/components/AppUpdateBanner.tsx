@@ -74,7 +74,7 @@ export function AppUpdateBanner() {
 
   return (
     <div
-      className="fixed inset-x-0 z-[80] border-t border-[var(--blue)]/40 bg-[#0f1a2e] px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 z-[80] border-t border-[var(--blue)]/40 bg-[var(--card)] px-4 py-3 shadow-lg"
       style={{
         bottom: "calc(76px + env(safe-area-inset-bottom, 0px))",
       }}

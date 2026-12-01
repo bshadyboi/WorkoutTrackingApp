@@ -20,8 +20,8 @@ export async function ensureWorkoutLibrary(userId: string) {
 }
 
 /**
- * Library seed only when empty. Coach Upper sync disabled —
- * program is now Upper A/B/C + Lower A/B (see workoutsClient sync).
+ * Library seed only when empty. Active program templates sync client-side
+ * through workoutsClient.
  */
 export async function syncCoachUpperAIfNeeded(_userId: string) {
   void _userId;

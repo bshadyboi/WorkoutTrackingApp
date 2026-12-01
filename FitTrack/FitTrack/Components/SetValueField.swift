@@ -16,12 +16,17 @@ struct SetValueField<FocusValue: Hashable>: View {
         TextField("0", text: $text)
             .keyboardType(.numberPad)
             .multilineTextAlignment(.center)
-            .font(.system(size: 16, weight: .medium, design: .monospaced))
+            .font(.system(size: 20, weight: .semibold, design: .monospaced))
             .foregroundStyle(AppTheme.textPrimary)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 8)
-            .background(AppTheme.surface)
-            .overlay(Rectangle().stroke(isFocused ? AppTheme.gold.opacity(0.5) : AppTheme.gold.opacity(0.2), lineWidth: 0.5))
+            .monospacedDigit()
+            .padding(.horizontal, 6)
+            .frame(height: 44)
+            .background(AppTheme.background)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(isFocused ? AppTheme.border : Color.clear, lineWidth: 1)
+            )
             .focused(focused, equals: equals)
             .onAppear { syncTextFromValue() }
             .onChange(of: value) { _, _ in

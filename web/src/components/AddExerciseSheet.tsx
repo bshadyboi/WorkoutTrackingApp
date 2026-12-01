@@ -95,7 +95,7 @@ export function AddExerciseSheet({
                 <button
                   key={h.name}
                   type="button"
-                  className="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left active:bg-white/5"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left active:bg-[var(--raised)]"
                   onClick={() => choose(h.name, h.muscle ?? "")}
                 >
                   <span className="truncate text-[14px] font-semibold">{h.name}</span>

@@ -43,7 +43,7 @@ struct BodyWeightChartView: View {
                 .chartYAxis {
                     AxisMarks { _ in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                            .foregroundStyle(Color.white.opacity(0.08))
+                            .foregroundStyle(AppTheme.textPrimary.opacity(0.08))
                         AxisValueLabel()
                             .foregroundStyle(AppTheme.textSecondary)
                     }
@@ -51,7 +51,7 @@ struct BodyWeightChartView: View {
                 .chartXAxis {
                     AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                            .foregroundStyle(Color.white.opacity(0.08))
+                            .foregroundStyle(AppTheme.textPrimary.opacity(0.08))
                         AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                             .foregroundStyle(AppTheme.textSecondary)
                     }

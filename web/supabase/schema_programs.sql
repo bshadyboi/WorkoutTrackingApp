@@ -7,4 +7,4 @@ alter table public.profiles
 alter table public.profiles alter column active_program set default 'derrick-recomp';
 
 comment on column public.profiles.active_program is
-  'Training program id: derrick-recomp | ppl-aesthetics | elevate-challenge';
+  'Training program id: shoulder-safe-ulppl | derrick-recomp | ppl-aesthetics | elevate-challenge | nt-coaching';

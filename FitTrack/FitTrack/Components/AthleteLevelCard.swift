@@ -1,8 +1,8 @@
 import SwiftUI
 
 private enum AthleteLevelStyle {
-    static let accent = Color(red: 0.72, green: 0.55, blue: 1.0)
-    static let accentBright = Color(red: 0.82, green: 0.68, blue: 1.0)
+    static let accent = AppTheme.primary
+    static let accentBright = AppTheme.primaryBright
 
     static func tint(for title: String) -> Color {
         switch title {
@@ -39,20 +39,20 @@ struct AthleteLevelCard: View {
                         Spacer(minLength: 0)
                         Text("\(level.xpToGo) XP to go")
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(Color(white: 0.5))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
 
                     progressBar
 
                     Text("Level \(level.level) · \(level.nextTitle == level.title ? "keep climbing" : "next: \(level.nextTitle)")")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
 
                 if onOpen != nil {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color(white: 0.4))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
             }
             .padding(14)
@@ -80,7 +80,7 @@ struct AthleteLevelCard: View {
                     .foregroundStyle(tint.opacity(0.8))
                 Text("\(level.level)")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
             }
         }
     }
@@ -89,7 +89,7 @@ struct AthleteLevelCard: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color(white: 0.16))
+                    .fill(AppTheme.border)
                 Capsule()
                     .fill(
                         LinearGradient(
@@ -120,11 +120,11 @@ struct AthleteLevelDetailCard: View {
                     .foregroundStyle(tint)
                 Text("Athlete Level")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text("\(level.totalXP) XP")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
 
             HStack(spacing: 16) {
@@ -141,17 +141,17 @@ struct AthleteLevelDetailCard: View {
                             .foregroundStyle(tint.opacity(0.8))
                         Text("\(level.level)")
                             .font(.system(size: 30, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(level.title)
                         .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text(level.flavor)
                         .font(.system(size: 13))
-                        .foregroundStyle(Color(white: 0.62))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -161,7 +161,7 @@ struct AthleteLevelDetailCard: View {
                 HStack {
                     Text("Level \(level.level)")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color(white: 0.6))
+                        .foregroundStyle(AppTheme.textSecondary)
                     Spacer()
                     Text(level.nextTitle == level.title
                          ? "\(level.xpToGo) XP to Level \(level.level + 1)"
@@ -171,7 +171,7 @@ struct AthleteLevelDetailCard: View {
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color(white: 0.16))
+                        Capsule().fill(AppTheme.border)
                         Capsule()
                             .fill(
                                 LinearGradient(
@@ -209,7 +209,7 @@ struct AthleteLevelDetailCard: View {
 
     private var statDivider: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.08))
+            .fill(AppTheme.textPrimary.opacity(0.08))
             .frame(width: 1, height: 34)
     }
 
@@ -217,10 +217,10 @@ struct AthleteLevelDetailCard: View {
         VStack(spacing: 3) {
             Text(value)
                 .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             Text(label)
                 .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }

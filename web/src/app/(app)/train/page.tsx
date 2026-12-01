@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { TrainTabs } from "@/components/TrainTabs";
 import { readTabCache, writeTabCache } from "@/lib/tabCache";
@@ -26,13 +26,14 @@ type TrainCache = {
 const SESSION_FIELDS = "id, day_name, started_at, duration_seconds, set_logs(weight, reps, is_warmup)";
 
 export default function TrainPage() {
-  const cached = useRef(readTabCache<TrainCache>("train")).current;
-  const [data, setData] = useState<TrainCache | null>(cached);
-  const [refreshing, setRefreshing] = useState(!cached);
+  const [data, setData] = useState<TrainCache | null>(null);
+  const [refreshing, setRefreshing] = useState(true);
   const [fetchError, setFetchError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
+    const cached = readTabCache<TrainCache>("train");
+    if (cached) setData(cached);
 
     void (async () => {
       await syncWorkoutLibraryOnce();
@@ -144,6 +145,12 @@ export default function TrainPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (data && window.location.hash === "#workout-library") {
+      document.getElementById("workout-library")?.scrollIntoView({ block: "start" });
+    }
+  }, [data]);
 
   if (!data && !fetchError) {
     return (

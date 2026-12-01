@@ -198,7 +198,9 @@ struct ContentView: View {
                     earnedBadges: earnedBadges,
                     workoutDays: workoutDays,
                     selectedTab: $selectedTab,
-                    onStartWorkout: startWorkout
+                    onStartWorkout: { workoutDay in
+                        startWorkout(from: workoutDay)
+                    }
                 )
             case .train:
                 WorkoutsView(
@@ -256,7 +258,12 @@ struct ContentView: View {
     }
 
     private func startWorkout() {
-        guard let settings = settingsList.first, let day = selectedDay else { return }
+        guard let day = selectedDay else { return }
+        startWorkout(from: day)
+    }
+
+    private func startWorkout(from day: WorkoutDay) {
+        guard let settings = settingsList.first else { return }
         sessionManager.startWorkout(from: day, pastSessions: sessions, settings: settings)
     }
 

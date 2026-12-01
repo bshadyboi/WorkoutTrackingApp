@@ -17,7 +17,7 @@ struct HomeView: View {
     let earnedBadges: [EarnedBadge]
     let workoutDays: [WorkoutDay]
     @Binding var selectedTab: Tab
-    var onStartWorkout: () -> Void
+    var onStartWorkout: (WorkoutDay) -> Void
 
     @State private var weightInput = ""
     @State private var showCustomWater = false
@@ -87,10 +87,10 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 Text(UserProfile.workGreeting(for: displayName))
                     .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
 
                 AthleteLevelCard(level: athleteLevel) {
                     showCoachDetail = true
@@ -115,6 +115,7 @@ struct HomeView: View {
                     WeeklyRecapCard(recap: weeklyRecap, compact: true)
                 }
 
+                todayWorkoutCard
                 todayGlanceCard
                 morningWeightCard
                 waterAndStepsRow
@@ -125,11 +126,11 @@ struct HomeView: View {
                 photoTimelineCard
                 yourSummarySection
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 4)
-            .padding(.bottom, 28)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 120)
         }
-        .background(Color.black)
+        .background(AppTheme.background)
         .onAppear {
             if let weight = morningWeight {
                 weightInput = String(format: "%.1f", weight.weightLbs)
@@ -186,7 +187,7 @@ struct HomeView: View {
             glanceCell(emoji: "🏋️", title: workoutName, subtitle: "Train") {
                 selectedTab = .train
             }
-            Divider().overlay(Color(white: 0.18)).frame(height: 36)
+            Divider().overlay(AppTheme.border).frame(height: 36)
             glanceCell(
                 emoji: weightLogged ? "✅" : "⚖️",
                 title: weightLogged ? String(format: "%.1f", morningWeight!.weightLbs) : "Log wt",
@@ -196,7 +197,7 @@ struct HomeView: View {
                 showWeightChart = false
                 weightFieldFocused = true
             }
-            Divider().overlay(Color(white: 0.18)).frame(height: 36)
+            Divider().overlay(AppTheme.border).frame(height: 36)
             glanceCell(
                 emoji: "🥩",
                 title: "\(cals)",
@@ -204,15 +205,100 @@ struct HomeView: View {
             ) {
                 selectedTab = .nutrition
             }
-            Divider().overlay(Color(white: 0.18)).frame(height: 36)
+            Divider().overlay(AppTheme.border).frame(height: 36)
             glanceCell(emoji: "🧬", title: protocolTitle, subtitle: "Protocol") {
                 selectedTab = .protocolTab
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 16)
         .padding(.horizontal, 4)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
+        .padding(.bottom, 8)
+    }
+
+    private var todayWorkoutCard: some View {
+        let today = WorkoutRotation.workoutDay(from: workoutDays, settings: settings)
+        let estimate = today.map {
+            Int((Double($0.exercises.count) * 5 + Double($0.totalSets) * 1.8).rounded())
+        }
+
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(settings.programSubtitle.uppercased())
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(AppTheme.primary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(AppTheme.primaryMuted)
+                    .clipShape(Capsule())
+                Spacer()
+                Text("TODAY")
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(1.2)
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(today?.name ?? "Rest / Recovery")
+                    .font(.system(size: 25, weight: .bold))
+                    .foregroundStyle(AppTheme.textPrimary)
+                if today == nil {
+                    Text("Recover today. Your split is ready when you are.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(AppTheme.textSecondary)
+                }
+            }
+
+            if let today {
+                HStack(spacing: 0) {
+                    workoutStat(value: "\(today.exercises.count)", label: "Exercises")
+                    Rectangle()
+                        .fill(AppTheme.border)
+                        .frame(width: 1, height: 34)
+                    workoutStat(value: "\(today.totalSets)", label: "Sets")
+                    Rectangle()
+                        .fill(AppTheme.border)
+                        .frame(width: 1, height: 34)
+                    workoutStat(value: "~\(estimate ?? 45)", label: "Min")
+                }
+            }
+
+            if let today {
+                PremiumButton(title: "Start Workout", icon: "play.fill") {
+                    onStartWorkout(today)
+                }
+            } else {
+                PremiumButton(title: "View training plan", icon: "arrow.right") {
+                    selectedTab = .train
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppTheme.card)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
+    }
+
+    private func workoutStat(value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .foregroundStyle(AppTheme.textPrimary)
+                .monospacedDigit()
+            Text(label)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(AppTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func glanceCell(emoji: String, title: String, subtitle: String, action: @escaping () -> Void) -> some View {
@@ -222,12 +308,12 @@ struct HomeView: View {
                     .font(.system(size: 14))
                 Text(title)
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(subtitle)
                     .font(.system(size: 10))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .frame(maxWidth: .infinity)
         }
@@ -247,10 +333,10 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("📷 Progress photos")
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                             Text("Add front/back shots to unlock before & after.")
                                 .font(.caption)
-                                .foregroundStyle(Color(white: 0.5))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                         Spacer()
                         Text("Open →")
@@ -273,7 +359,7 @@ struct HomeView: View {
             HStack(spacing: 8) {
                 Text("⚖️ Morning weight")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer(minLength: 8)
                 weightPanelButton(
                     systemImage: "calendar",
@@ -300,17 +386,17 @@ struct HomeView: View {
                     .keyboardType(.decimalPad)
                     .focused($weightFieldFocused)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundStyle(weightInput.isEmpty ? Color(white: 0.45) : .white)
+                    .foregroundStyle(weightInput.isEmpty ? AppTheme.textSecondary : AppTheme.textPrimary)
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
                     .frame(minWidth: 88, alignment: .leading)
-                    .background(Color(white: 0.10))
+                    .background(AppTheme.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
                 Text("lb")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
 
                 Spacer(minLength: 8)
 
@@ -320,7 +406,7 @@ struct HomeView: View {
                 } label: {
                     Text("Save")
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AppTheme.background)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 12)
                         .background(EAColor.green)
@@ -333,14 +419,14 @@ struct HomeView: View {
 
             Text("Fasted, first thing in the AM — after the bathroom, before food or water.")
                 .font(.system(size: 12))
-                .foregroundStyle(Color(white: 0.48))
+                .foregroundStyle(AppTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if showWeightCalendar {
                 weightMonthCalendar
                 Text("Tap any day to add or fix that morning's weight.")
                     .font(.system(size: 11))
-                    .foregroundStyle(Color(white: 0.42))
+                    .foregroundStyle(AppTheme.textSecondary)
             } else if showWeightChart {
                 let spark = ProgressAnalytics.weightChartPoints(from: bodyWeights, days: 60).map(\.weight)
                 if spark.count >= 2 {
@@ -350,14 +436,20 @@ struct HomeView: View {
                 } else {
                     Text("Log a few morning weights to see your trend.")
                         .font(.system(size: 12))
-                        .foregroundStyle(Color(white: 0.42))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
             }
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
     }
 
     private func weightPanelButton(systemImage: String, isActive: Bool, action: @escaping () -> Void) -> some View {
@@ -365,17 +457,17 @@ struct HomeView: View {
             HStack(spacing: 5) {
                 Image(systemName: systemImage)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .frame(width: 44, height: 34)
-            .background(Color(white: isActive ? 0.18 : 0.12))
+            .background(isActive ? AppTheme.primaryMuted : AppTheme.inputBackground)
             .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(isActive ? Color.white.opacity(0.12) : Color.clear, lineWidth: 1)
+                    .stroke(isActive ? AppTheme.textPrimary.opacity(0.12) : Color.clear, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -393,25 +485,25 @@ struct HomeView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .frame(width: 30, height: 30)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
                 Spacer()
                 Text(title)
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Button {
                     weightMonth = cal.date(byAdding: .month, value: 1, to: weightMonth) ?? weightMonth
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .frame(width: 30, height: 30)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -421,7 +513,7 @@ struct HomeView: View {
                 ForEach(Array(["S", "M", "T", "W", "T", "F", "S"].enumerated()), id: \.offset) { _, d in
                     Text(d)
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color(white: 0.4))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
 
@@ -489,7 +581,7 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 3) {
             Text("\(cell.day)")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(cell.isFuture ? Color(white: 0.35) : .white)
+                .foregroundStyle(cell.isFuture ? AppTheme.textSecondary : AppTheme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if let w = cell.weight {
@@ -509,7 +601,7 @@ struct HomeView: View {
                         .font(.system(size: 7))
                     Text(c.formatted())
                         .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(Color(white: 0.75))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -520,7 +612,7 @@ struct HomeView: View {
         }
         .padding(5)
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
-        .background(Color(white: 0.09))
+        .background(AppTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -554,20 +646,20 @@ struct HomeView: View {
             HStack {
                 Text("💧 Water")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text("oz")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(EAColor.blue)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color(white: 0.14))
+                    .background(AppTheme.surface)
                     .clipShape(Capsule())
             }
 
             Text("\(waterLog.ounces) / \(waterLog.goalOz) oz · \(Int(waterLog.progress * 100))%")
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
 
             PremiumProgressBar(value: waterLog.progress, height: 8, tint: EAColor.green)
 
@@ -577,10 +669,16 @@ struct HomeView: View {
                 waterChip("reset") { resetWater() }
             }
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
     }
 
     private var stepsCard: some View {
@@ -588,7 +686,7 @@ struct HomeView: View {
             HStack {
                 Text("🚶 Steps")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Button {
                     Task { await health.refresh() }
@@ -602,18 +700,24 @@ struct HomeView: View {
 
             Text(health.stepsToday > 0 ? health.stepsToday.formatted() : "—")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
 
             Text("Goal \(health.stepGoal.formatted())")
                 .font(.caption)
-                .foregroundStyle(Color(white: 0.45))
+                .foregroundStyle(AppTheme.textSecondary)
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
     }
 
     private var featureGrid: some View {
@@ -632,11 +736,11 @@ struct HomeView: View {
             HStack {
                 Text("📊 Your summary")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Button("Share") {}
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(EAColor.blue)
@@ -645,7 +749,7 @@ struct HomeView: View {
                     withAnimation { showSummary.toggle() }
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Color(white: 0.55))
+                .foregroundStyle(AppTheme.textSecondary)
             }
 
             if showSummary {
@@ -677,14 +781,14 @@ struct HomeView: View {
                     center: twoWeeks.done > 0 ? "\(Int(Double(twoWeeks.done) / Double(twoWeeks.goal) * 100))%" : "—",
                     subtitle: "\(twoWeeks.done) done",
                     progress: Double(twoWeeks.done) / Double(max(twoWeeks.goal, 1)),
-                    tint: Color(white: 0.35)
+                    tint: AppTheme.border
                 )
                 EAComplianceRing(
                     title: "Last week",
                     center: lastWeek.done > 0 ? "\(Int(Double(lastWeek.done) / Double(lastWeek.goal) * 100))%" : "—",
                     subtitle: "\(lastWeek.done) done",
                     progress: Double(lastWeek.done) / Double(max(lastWeek.goal, 1)),
-                    tint: Color(white: 0.35)
+                    tint: AppTheme.border
                 )
                 EAComplianceRing(
                     title: "This week",
@@ -708,7 +812,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("🥩 Nutrition compliance")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
 
                 HStack(spacing: 8) {
                     EAComplianceRing(title: "2 wks ago", center: "\(w2.percent)%", subtitle: "\(w2.hit)/\(w2.days) days", progress: Double(w2.percent) / 100, tint: EAColor.yellow)
@@ -718,7 +822,7 @@ struct HomeView: View {
 
                 Text("This week: \(delta >= 0 ? "+" : "")\(delta) cal/day vs the \(settings.calorieGoal) target (on-target = within ±10%).")
                     .font(.system(size: 11))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
         }
     }
@@ -736,7 +840,7 @@ struct HomeView: View {
                     HStack {
                         Text("⚖️ Weigh-in trend")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                         Spacer()
                         Text("full history ▸")
                             .font(.caption2)
@@ -745,13 +849,13 @@ struct HomeView: View {
                     if let latest {
                         Text(String(format: "%.1f lb", latest))
                             .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                         Text(String(format: "%+.1f lb since %@ · %d weigh-ins", delta, points.first?.date.formatted(.dateTime.month(.abbreviated).day()) ?? "start", bodyWeights.count))
                             .font(.system(size: 12))
-                            .foregroundStyle(delta <= 0 ? EAColor.green : Color(white: 0.55))
+                            .foregroundStyle(delta <= 0 ? EAColor.green : AppTheme.textSecondary)
                     } else {
                         Text("No weigh-ins yet")
-                            .foregroundStyle(Color(white: 0.55))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
                 }
                 if spark.count >= 2 {
@@ -774,7 +878,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("📈 Strength progression")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     (
@@ -783,13 +887,13 @@ struct HomeView: View {
                         + Text(" avg e1RM trend")
                     )
                     .font(.system(size: 13))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
 
                     Spacer(minLength: 4)
 
                     Text("🔥 Recomping")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AppTheme.background)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(EAColor.green)
@@ -798,7 +902,7 @@ struct HomeView: View {
 
                 Text("strength up while weight holds/drops")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
 
                 (
                     Text("This week: ")
@@ -809,21 +913,21 @@ struct HomeView: View {
                     + Text(watch.map { " · watch \($0.name)" } ?? "")
                 )
                 .font(.system(size: 11))
-                .foregroundStyle(Color(white: 0.6))
+                .foregroundStyle(AppTheme.textSecondary)
 
                 ForEach(Array(top.enumerated()), id: \.element.id) { index, lift in
                     if index > 0 {
-                        Divider().overlay(Color(white: 0.15))
+                        Divider().overlay(AppTheme.border)
                     }
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(lift.name)
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                                 .lineLimit(1)
                             Text("\(lift.sessions) sessions · e1RM \(lift.e1RM) lb")
                                 .font(.caption)
-                                .foregroundStyle(Color(white: 0.5))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                         Spacer(minLength: 4)
                         if lift.sparkWeights.count >= 2 {
@@ -832,7 +936,7 @@ struct HomeView: View {
                         }
                         Text(String(format: "%+.1f%%", lift.changePercent))
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(lift.changePercent >= 0 ? EAColor.green : Color(white: 0.45))
+                            .foregroundStyle(lift.changePercent >= 0 ? EAColor.green : AppTheme.textSecondary)
                             .frame(width: 58, alignment: .trailing)
                     }
                     .padding(.vertical, 6)
@@ -840,7 +944,7 @@ struct HomeView: View {
 
                 Text("Est. 1RM (Epley) of each day's top set · % = regression trend across sessions, not first-vs-latest.")
                     .font(.system(size: 10))
-                    .foregroundStyle(Color(white: 0.4))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.top, 4)
             }
         }
@@ -863,21 +967,21 @@ struct HomeView: View {
                 HStack {
                     Text("♻️ Recomp rate")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Spacer()
                     Text("estimate")
                         .font(.caption2)
-                        .foregroundStyle(Color(white: 0.45))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
 
                 HStack(spacing: 8) {
                     ForEach([(30, "1M"), (90, "3M"), (180, "6M"), (3650, "All")], id: \.0) { days, label in
                         Button(label) { recompWindow = days }
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(recompWindow == days ? EAColor.blue : Color(white: 0.55))
+                            .foregroundStyle(recompWindow == days ? EAColor.blue : AppTheme.textSecondary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .background(Color(white: 0.12))
+                            .background(AppTheme.surface)
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(recompWindow == days ? EAColor.blue : Color.clear, lineWidth: 1.5))
                     }
@@ -889,19 +993,19 @@ struct HomeView: View {
                         .foregroundStyle(EAColor.green)
                     Text("fat down, strength up")
                         .font(.caption)
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                 } else {
                     Text("Tracking")
                         .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text("building enough data for recomp estimate")
                         .font(.caption)
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
 
                 Text(String(format: "%+.0f lb · %+.0f%% strength · %d wks", weightDelta, strengthDelta, min(weeks, 52)))
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
 
                 if weightSeries.count >= 2 || strengthSeries.count >= 2 {
                     EARecompChart(weightIndex: weightSeries, strengthIndex: strengthSeries)
@@ -914,7 +1018,7 @@ struct HomeView: View {
                     .font(.caption2)
                     Text("% of start (100 = window start), not lb. Estimate from weight + strength trend — not a body-fat measurement.")
                         .font(.system(size: 10))
-                        .foregroundStyle(Color(white: 0.4))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
             }
         }
@@ -926,12 +1030,12 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("🔔 Reminders")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text(remindersEnabled
                         ? "On — workout, weigh-in, protocol & weekly pushes."
                         : "Off — turn on to get alerts on your phone.")
                         .font(.caption)
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
                 Spacer()
                 Toggle("", isOn: Binding(
@@ -983,10 +1087,10 @@ struct HomeView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-                .background(Color(white: 0.14))
+                .background(AppTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -1008,7 +1112,7 @@ struct HomeView: View {
                 Spacer()
             }
             .padding()
-            .background(Color.black)
+            .background(AppTheme.background)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -1030,9 +1134,11 @@ struct HomeView: View {
             if let today = WorkoutRotation.workoutDay(from: workoutDays, settings: settings) {
                 settings.selectedWorkoutDayID = today.id
                 try? modelContext.save()
+                selectedTab = .train
+                onStartWorkout(today)
+            } else {
+                selectedTab = .train
             }
-            selectedTab = .train
-            onStartWorkout()
         case .nutrition:
             selectedTab = .nutrition
         case .protocolTab:
@@ -1055,7 +1161,7 @@ struct HomeView: View {
             try? modelContext.save()
             selectedTab = .train
             if plan.recommendation == .doToday || plan.recommendation == .swapForToday {
-                onStartWorkout()
+                onStartWorkout(day)
             }
             CelebrationCenter.shared.show(
                 emoji: "↩️",

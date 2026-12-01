@@ -123,7 +123,7 @@ export function MealBuilderSheet({
                 {drafts.map((d, i) => {
                   const it = items[i];
                   return (
-                    <div key={d.key} className="flex items-center gap-3 border-b border-white/5 px-3.5 py-3 last:border-0">
+                    <div key={d.key} className="flex items-center gap-3 border-b border-[var(--border)] px-3.5 py-3 last:border-0">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14px] font-semibold">{it.name}</p>
                         <p className="truncate text-[12px] tabular-nums text-[var(--muted)]">

@@ -172,7 +172,7 @@ struct BodyMuscleMapView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(isLatest ? AppTheme.gold : Color.white.opacity(0.08), lineWidth: isLatest ? 2 : 1)
+                                .stroke(isLatest ? AppTheme.gold : AppTheme.textPrimary.opacity(0.08), lineWidth: isLatest ? 2 : 1)
                         )
                 }
 
@@ -222,10 +222,10 @@ struct BodyMuscleMapView: View {
 
                 Text(photo.side.label)
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.55))
+                    .background(AppTheme.background.opacity(0.55))
                     .clipShape(Capsule())
                     .padding(6)
             }
@@ -396,7 +396,7 @@ struct BodyMuscleMapView: View {
 
     private static let progressStyle = BodyViewStyle(
         defaultFillColor: Color(red: 0.16, green: 0.16, blue: 0.18),
-        strokeColor: Color.white.opacity(0.12),
+        strokeColor: AppTheme.textPrimary.opacity(0.12),
         strokeWidth: 0.6,
         selectionColor: Color(red: 0.16, green: 0.16, blue: 0.18),
         selectionStrokeColor: AppTheme.gold,

@@ -98,11 +98,11 @@ struct CelebrationToastOverlay: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(toast.title)
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                         if !toast.subtitle.isEmpty {
                             Text(toast.subtitle)
                                 .font(.system(size: 12))
-                                .foregroundStyle(Color(white: 0.7))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -111,7 +111,7 @@ struct CelebrationToastOverlay: View {
                 .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color(white: 0.12))
+                        .fill(AppTheme.card)
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .stroke(toast.tint.opacity(0.55), lineWidth: 1.5)
@@ -229,7 +229,7 @@ struct WorkoutCompleteMomentView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            AppTheme.background.ignoresSafeArea()
 
             // Soft radial glow
             Circle()
@@ -263,11 +263,11 @@ struct WorkoutCompleteMomentView: View {
                         .foregroundStyle(EAColor.green)
                     Text(dayName)
                         .font(.system(size: 32, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .multilineTextAlignment(.center)
                     Text(subtitleLine)
                         .font(.system(size: 15))
-                        .foregroundStyle(Color(white: 0.6))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .opacity(appeared ? 1 : 0)
@@ -287,7 +287,7 @@ struct WorkoutCompleteMomentView: View {
                 Button(action: onContinue) {
                     Text("Continue")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AppTheme.background)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(EAColor.green)
@@ -322,10 +322,10 @@ struct WorkoutCompleteMomentView: View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             Text(label)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)

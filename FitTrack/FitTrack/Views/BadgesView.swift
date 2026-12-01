@@ -99,7 +99,7 @@ struct BadgeUnlockedSheet: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            AppTheme.background.ignoresSafeArea()
 
             if let badge = current {
                 Circle()
@@ -127,7 +127,7 @@ struct BadgeUnlockedSheet: View {
                         .padding(28)
                         .background(
                             Circle()
-                                .fill(Color(white: 0.12))
+                                .fill(AppTheme.card)
                                 .overlay(Circle().stroke(BadgeStyle.tierColor(badge.tier).opacity(0.6), lineWidth: 2))
                         )
                         .scaleEffect(appeared ? 1 : 0.5)
@@ -139,19 +139,19 @@ struct BadgeUnlockedSheet: View {
 
                     Text(badge.title)
                         .font(.system(size: 28, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .multilineTextAlignment(.center)
 
                     Text(badge.description)
                         .font(.system(size: 15))
-                        .foregroundStyle(Color(white: 0.6))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 28)
 
                     if badges.count > 1 {
                         Text("\(index + 1) of \(badges.count)")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color(white: 0.45))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
                 }
 
@@ -176,7 +176,7 @@ struct BadgeUnlockedSheet: View {
                 } label: {
                     Text(index < badges.count - 1 ? "Next" : "Nice!")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AppTheme.background)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(EAColor.yellow)
@@ -221,7 +221,7 @@ struct RecentlyEarnedBadgesCard: View {
                 HStack {
                     Text("🏆 Recently earned")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Spacer()
                     if let onTapAll {
                         Button("All", action: onTapAll)
@@ -238,19 +238,19 @@ struct RecentlyEarnedBadgesCard: View {
                                     .font(.system(size: 20))
                                     .foregroundStyle(BadgeStyle.tierColor(item.badge.tier))
                                     .frame(width: 44, height: 44)
-                                    .background(Color(white: 0.14))
+                                    .background(AppTheme.surface)
                                     .clipShape(Circle())
                                 Text(item.badge.title)
                                     .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(AppTheme.textPrimary)
                                     .lineLimit(1)
                                 Text(relativeDay(item.earnedAt))
                                     .font(.system(size: 10))
-                                    .foregroundStyle(Color(white: 0.45))
+                                    .foregroundStyle(AppTheme.textSecondary)
                             }
                             .frame(width: 88)
                             .padding(.vertical, 10)
-                            .background(Color(white: 0.10))
+                            .background(AppTheme.surface)
                             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
                     }

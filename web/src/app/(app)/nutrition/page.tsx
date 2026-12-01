@@ -568,7 +568,7 @@ export default function NutritionPage() {
           type="button"
           aria-label="Edit daily targets"
           onClick={() => setEditingTargets(true)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] active:bg-white/5"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] active:bg-[var(--raised)]"
         >
           <IconGear size={18} />
         </button>
@@ -628,7 +628,7 @@ export default function NutritionPage() {
         </button>
       </div>
 
-      <div className="flex gap-1 rounded-md border border-white/5 bg-[var(--surface)] p-1">
+      <div className="flex gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
         {(
           [
             ["day", "Day"],
@@ -734,7 +734,7 @@ export default function NutritionPage() {
           <button
             type="button"
             onClick={() => void repeatYesterday()}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-dashed border-[var(--border-solid)] text-[13.5px] font-bold text-[var(--blue)] active:bg-white/5"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-solid)] text-[13.5px] font-bold text-[var(--blue)] active:bg-[var(--blue-dim)]"
           >
             <IconHistory size={15} /> Same as yesterday
           </button>
@@ -754,7 +754,7 @@ export default function NutritionPage() {
                 return (
                   <div
                     key={meal.id}
-                    className={i > 0 ? "border-t border-white/5" : ""}
+                    className={i > 0 ? "border-t border-[var(--border)]" : ""}
                   >
                     <div className="flex items-center gap-3 px-4 py-3">
                       <button
@@ -888,7 +888,7 @@ export default function NutritionPage() {
                   return (
                     <div
                       key={m.id}
-                      className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-white/5" : ""}`}
+                      className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-[var(--border)]" : ""}`}
                     >
                       <button
                         type="button"
@@ -989,7 +989,7 @@ export default function NutritionPage() {
                   key={f.id}
                   type="button"
                   onClick={() => logStaple(f)}
-                  className="flex min-h-[64px] flex-col items-start justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 text-left active:bg-white/5"
+                  className="flex min-h-[64px] flex-col items-start justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 text-left active:bg-[var(--raised)]"
                 >
                   <span className="w-full truncate text-[13.5px] font-bold">
                     {f.name}
@@ -1011,7 +1011,7 @@ export default function NutritionPage() {
                 return (
                   <div
                     key={slot}
-                    className={`px-4 py-3.5 ${idx > 0 ? "border-t border-white/5" : ""}`}
+                    className={`px-4 py-3.5 ${idx > 0 ? "border-t border-[var(--border)]" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[15px] font-bold">{slot}</p>

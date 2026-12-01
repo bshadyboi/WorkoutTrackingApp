@@ -304,17 +304,13 @@ export const BUILT_IN_WORKOUTS: WorkoutTemplate[] = [
   },
 ];
 
-/** Removed when syncing the PPL program. */
+/** Legacy day names removed when syncing a program. */
 export const OBSOLETE_WORKOUT_NAMES = [
-  "Upper",
   "Lower",
   "Upper A",
   "Upper B",
   "Upper C",
-  "Lower A",
   "Lower B",
-  "Push",
-  "Pull",
   "Legs",
   "Chest & Triceps",
   "Back & Biceps",

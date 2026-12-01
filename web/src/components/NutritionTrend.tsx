@@ -152,7 +152,7 @@ export function NutritionTrend({
 
   return (
     <section className="space-y-3">
-      <div className="flex gap-1 rounded-md border border-white/5 bg-[var(--surface)] p-1">
+      <div className="flex gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
         {METRICS.map((m) => (
           <button
             key={m.key}
@@ -168,19 +168,19 @@ export function NutritionTrend({
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
           <p className="text-[17px] font-extrabold tabular-nums">{summary.logged ? fmt(summary.avg) : "—"}</p>
           <p className="text-[10.5px] font-semibold text-[var(--muted)]">
             Avg {spec.unit} · target {fmt(target)}
           </p>
         </div>
-        <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
           <p className="text-[17px] font-extrabold tabular-nums">
             {summary.hits}/{summary.logged || 0}
           </p>
           <p className="text-[10.5px] font-semibold text-[var(--muted)]">Days on target</p>
         </div>
-        <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
           <p className="text-[17px] font-extrabold tabular-nums">{summary.logged}/7</p>
           <p className="text-[10.5px] font-semibold text-[var(--muted)]">Days logged</p>
         </div>
@@ -270,11 +270,11 @@ export function NutritionTrend({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-white/5 bg-[var(--surface)]">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
         {(days ?? []).slice().reverse().map((d) => (
           <div
             key={d.key}
-            className="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-2.5 last:border-0"
+            className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2.5 last:border-0"
           >
             <span className="text-[13px] font-semibold">
               {d.date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}

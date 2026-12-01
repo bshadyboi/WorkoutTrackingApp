@@ -68,7 +68,7 @@ export function MakeupDayButton({
                 type="button"
                 disabled={busy}
                 onClick={() => void apply(d.id)}
-                className="rounded-[4px] bg-[var(--raised)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--text)] active:bg-white/10 disabled:opacity-50"
+                className="rounded-lg bg-[var(--raised)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--text)] active:bg-[var(--blue-dim)] disabled:opacity-50"
               >
                 {shortDayLabel(d.name)}
               </button>

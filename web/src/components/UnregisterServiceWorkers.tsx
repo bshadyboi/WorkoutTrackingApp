@@ -9,6 +9,20 @@ import { SW_URL } from "@/lib/restAlert";
 export function UnregisterServiceWorkers() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+    if (process.env.NODE_ENV !== "production") {
+      void (async () => {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((registration) => registration.unregister()));
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        }
+      })().catch((error) => {
+        console.error("Could not clear development service worker caches", error);
+      });
+      return;
+    }
+
     void (async () => {
       try {
         const regs = await navigator.serviceWorker.getRegistrations();

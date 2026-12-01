@@ -186,6 +186,22 @@ export function seedDerrickRecompSlots(
   ];
 }
 
+/** Shoulder-Safe ULPPL — Mon Upper · Tue Lower A · Thu Push · Fri Pull · Sat Legs B. */
+export function seedShoulderSafeUlpplSlots(
+  days: { id: string; name: string }[]
+): ScheduleSlots {
+  const idFor = (name: string) => days.find((d) => d.name === name)?.id ?? null;
+  return [
+    null,
+    idFor("Upper"),
+    idFor("Lower A"),
+    null,
+    idFor("Push"),
+    idFor("Pull"),
+    idFor("Legs B"),
+  ];
+}
+
 /** NT Coaching — Sun Active Recovery · Mon Upper A · Tue Lower A · Wed Rest ·
  * Thu Upper B · Fri Lower B · Sat Upper C.
  */

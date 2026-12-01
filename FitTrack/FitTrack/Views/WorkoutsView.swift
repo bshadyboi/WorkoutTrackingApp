@@ -65,10 +65,10 @@ struct WorkoutsView: View {
                                 Text(tab.rawValue)
                                     .font(.system(size: 13, weight: .semibold))
                             }
-                            .foregroundStyle(subtab == tab ? EAColor.blue : Color(white: 0.55))
+                            .foregroundStyle(subtab == tab ? EAColor.blue : AppTheme.textSecondary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
-                            .background(Color(white: 0.12))
+                            .background(AppTheme.surface)
                             .clipShape(Capsule())
                             .overlay(
                                 Capsule()
@@ -95,7 +95,7 @@ struct WorkoutsView: View {
                 .padding(.bottom, 28)
             }
         }
-        .background(Color.black)
+        .background(AppTheme.background)
         .sheet(isPresented: $showEditProgram) { EditProgramView(day: day) }
         .sheet(isPresented: $showSchedule) {
             ScheduleSettingsView(settings: settings, sessions: sessions)
@@ -127,12 +127,12 @@ struct WorkoutsView: View {
         return VStack(alignment: .leading, spacing: 18) {
             Text("Today")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
 
             if isRest {
                 Text("Rest day — recover or swap in a session below.")
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(EAColor.card)
@@ -155,7 +155,7 @@ struct WorkoutsView: View {
 
             Text("Your Workouts")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .padding(.top, 4)
 
             ForEach(orderedWorkoutDays) { workoutDay in
@@ -183,7 +183,7 @@ struct WorkoutsView: View {
             if !history.isEmpty {
                 Text("History")
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .padding(.top, 8)
 
                 ForEach(history) { session in
@@ -193,10 +193,10 @@ struct WorkoutsView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("No sessions yet")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text("Start today's workout — previous sets and overload nudges unlock after your first log.")
                         .font(.caption)
-                        .foregroundStyle(Color(white: 0.5))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,7 +220,7 @@ struct WorkoutsView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("\(session.dayName) · \(session.startedAt.formatted(.dateTime.month(.abbreviated).day()))")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
             HStack(spacing: 10) {
                 if !session.prsHit.isEmpty {
                     Text("🏆 \(session.prsHit.count) PRs")
@@ -229,14 +229,14 @@ struct WorkoutsView: View {
                 }
                 Text("\(session.totalVolume.formatted()) lb")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
                 Text(formatDuration(session.durationSeconds))
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             Text("tap for recap")
                 .font(.caption2)
-                .foregroundStyle(Color(white: 0.4))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,9 +258,9 @@ struct WorkoutsView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .frame(width: 36, height: 36)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -268,7 +268,7 @@ struct WorkoutsView: View {
                 Spacer()
                 Text(monthTitle)
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
 
                 Button {
@@ -276,9 +276,9 @@ struct WorkoutsView: View {
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .frame(width: 36, height: 36)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -288,7 +288,7 @@ struct WorkoutsView: View {
                 ForEach(Array(["S", "M", "T", "W", "T", "F", "S"].enumerated()), id: \.offset) { _, day in
                     Text(day)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color(white: 0.45))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
 
@@ -309,10 +309,10 @@ struct WorkoutsView: View {
 
             HStack(spacing: 14) {
                 legendSwatch(color: EAColor.green, label: "completed")
-                legendSwatch(color: Color(white: 0.35), label: "missed")
+                legendSwatch(color: AppTheme.border, label: "missed")
                 Text("names = scheduled")
                     .font(.system(size: 11))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .padding(.top, 4)
 
@@ -482,7 +482,7 @@ struct WorkoutsView: View {
         let border: Color = {
             if isSelected { return EAColor.blue }
             if cell.completedName != nil { return EAColor.green }
-            if cell.isMissed { return Color(white: 0.28) }
+            if cell.isMissed { return AppTheme.border }
             return Color.clear
         }()
 
@@ -495,13 +495,13 @@ struct WorkoutsView: View {
         let nameColor: Color = {
             if cell.completedName != nil { return EAColor.green }
             if isSelected { return EAColor.blue }
-            return Color(white: 0.55)
+            return AppTheme.textSecondary
         }()
 
         VStack(spacing: 4) {
             Text("\(cell.day)")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if cell.completedName != nil {
@@ -511,21 +511,21 @@ struct WorkoutsView: View {
             } else if cell.isSkipped {
                 Text("skip")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(Color(white: 0.4))
+                    .foregroundStyle(AppTheme.textSecondary)
             } else {
                 Spacer().frame(height: 11)
             }
 
             Text(shortWorkoutName(cell.completedName ?? cell.scheduledName ?? (cell.isSkipped ? cell.baseScheduledName : nil)))
                 .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(cell.isSkipped ? Color(white: 0.35) : nameColor)
+                .foregroundStyle(cell.isSkipped ? AppTheme.textSecondary : nameColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .strikethrough(cell.isSkipped)        }
         .padding(6)
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .top)
-        .background(Color(white: 0.12))
+        .background(AppTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -545,7 +545,7 @@ struct WorkoutsView: View {
                 .frame(width: 12, height: 12)
             Text(label)
                 .font(.system(size: 11))
-                .foregroundStyle(Color(white: 0.45))
+                .foregroundStyle(AppTheme.textSecondary)
         }
     }
 
@@ -569,10 +569,10 @@ struct WorkoutsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("📜 This week's lift report")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Text("\(upCount) lift\(upCount == 1 ? "" : "s") up · \(stalledCount) stalled · biggest jump \(biggest?.name ?? "—") \(biggest.map { String(format: "%+.0f%%", $0.changePercent) } ?? "")")
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.6))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -611,7 +611,7 @@ struct WorkoutsView: View {
 
             Text("Est. 1RM (Epley) of each day's top set · % = regression trend across sessions, not first-vs-latest · tap a lift for the full picture.")
                 .font(.system(size: 10))
-                .foregroundStyle(Color(white: 0.4))
+                .foregroundStyle(AppTheme.textSecondary)
                 .padding(.top, 4)
         }
     }
@@ -645,16 +645,16 @@ struct WorkoutsView: View {
                 HStack {
                     Text("🧱 Weekly volume by muscle")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Spacer()
                     Button(volumeMode == 0 ? "sets" : "lb") {
                         volumeMode = volumeMode == 0 ? 1 : 0
                     }
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(Color(white: 0.7))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Color(white: 0.14))
+                    .background(AppTheme.surface)
                     .clipShape(Capsule())
                 }
 
@@ -666,18 +666,18 @@ struct WorkoutsView: View {
 
                 Text(volumeMode == 0 ? "\(total.formatted()) lb total tonnage" : "\(total) total sets")
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(AppTheme.textSecondary)
 
                 ForEach(rows, id: \.muscle) { row in
                     HStack(spacing: 10) {
                         Text(row.muscle)
                             .font(.system(size: 13))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                             .frame(width: 84, alignment: .leading)
 
                         GeometryReader { geo in
                             Capsule()
-                                .fill(Color(white: 0.16))
+                                .fill(AppTheme.border)
                                 .overlay(alignment: .leading) {
                                     Capsule()
                                         .fill(EAColor.blue)
@@ -746,10 +746,10 @@ struct WorkoutsView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(selected ? EAColor.blue : Color(white: 0.55))
+                .foregroundStyle(selected ? EAColor.blue : AppTheme.textSecondary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color(white: 0.12))
+                .background(AppTheme.surface)
                 .clipShape(Capsule())
                 .overlay(Capsule().stroke(selected ? EAColor.blue : Color.clear, lineWidth: 1.5))
         }
@@ -803,11 +803,11 @@ struct WorkoutLookAheadCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("🗓️ \(day.name)")
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer(minLength: 8)
                 Text("look-ahead · \(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))")
                     .font(.system(size: 12))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .padding(.horizontal, 16)
             .padding(.top, 14)
@@ -816,14 +816,14 @@ struct WorkoutLookAheadCard: View {
             if exercises.isEmpty {
                 Text("No exercises in this workout yet.")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 14)
             } else {
                 ForEach(Array(exercises.enumerated()), id: \.element.id) { index, exercise in
                     lookAheadExerciseRow(exercise)
                     if index < exercises.count - 1 {
-                        Divider().overlay(Color(white: 0.18))
+                        Divider().overlay(AppTheme.border)
                             .padding(.leading, 16)
                     }
                 }
@@ -834,7 +834,7 @@ struct WorkoutLookAheadCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color(white: 0.18), lineWidth: 1)
+                .stroke(AppTheme.border, lineWidth: 1)
         )
     }
 
@@ -846,11 +846,11 @@ struct WorkoutLookAheadCard: View {
 
             Text(exercise.prescriptionSummary)
                 .font(.system(size: 13))
-                .foregroundStyle(Color(white: 0.55))
+                .foregroundStyle(AppTheme.textSecondary)
 
             Text(previousLine(for: exercise.name))
                 .font(.system(size: 13))
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -887,17 +887,17 @@ struct WorkoutPreviewSheet: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color(white: 0.08).ignoresSafeArea()
+            AppTheme.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(day.name)
                             .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                         Text(day.subtitle.isEmpty ? WorkoutLibrary.programSubtitle : day.subtitle)
                             .font(.system(size: 14))
-                            .foregroundStyle(Color(white: 0.55))
+                            .foregroundStyle(AppTheme.textSecondary)
                         Text("Est. \(WorkoutDurationEstimator.formattedRange(for: day)) · \(exercises.count) exercises")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(EAColor.blue)
@@ -907,9 +907,9 @@ struct WorkoutPreviewSheet: View {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.textPrimary)
                             .frame(width: 32, height: 32)
-                            .background(Color(white: 0.18))
+                            .background(AppTheme.surface)
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -923,13 +923,13 @@ struct WorkoutPreviewSheet: View {
                         if exercises.isEmpty {
                             Text("No exercises in this workout yet.")
                                 .font(.caption)
-                                .foregroundStyle(Color(white: 0.5))
+                                .foregroundStyle(AppTheme.textSecondary)
                                 .padding(20)
                         } else {
                             ForEach(Array(exercises.enumerated()), id: \.element.id) { index, exercise in
                                 previewExerciseRow(exercise)
                                 if index < exercises.count - 1 {
-                                    Divider().overlay(Color(white: 0.18))
+                                    Divider().overlay(AppTheme.border)
                                         .padding(.leading, 20)
                                 }
                             }
@@ -945,7 +945,7 @@ struct WorkoutPreviewSheet: View {
                         Text("Start workout")
                             .font(.system(size: 17, weight: .bold))
                     }
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.background)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(EAColor.green)
@@ -973,11 +973,11 @@ struct WorkoutPreviewSheet: View {
 
             Text(exercise.prescriptionSummary)
                 .font(.system(size: 14))
-                .foregroundStyle(Color(white: 0.55))
+                .foregroundStyle(AppTheme.textSecondary)
 
             Text(previousSetsLine(for: exercise.name, from: sessions))
                 .font(.system(size: 13))
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)

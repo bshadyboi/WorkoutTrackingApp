@@ -81,15 +81,15 @@ struct ProtocolView: View {
                 } else if let systemImage {
                     Image(systemName: systemImage)
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(selected ? EAColor.blue : .white)
+                        .foregroundStyle(selected ? AppTheme.textPrimary : AppTheme.textSecondary)
                 }
                 Text(title)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(selected ? .white : Color(white: 0.7))
+                    .foregroundStyle(selected ? AppTheme.textPrimary : AppTheme.textSecondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
-            .background(selected ? Color(red: 0.12, green: 0.22, blue: 0.38) : Color(white: 0.14))
+            .background(selected ? AppTheme.primaryMuted : AppTheme.card)
             .clipShape(Capsule())
             .overlay(
                 Capsule()
@@ -120,7 +120,7 @@ struct ProtocolView: View {
 
             Text("Full Schedule")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
 
             fullScheduleCard
 
@@ -152,9 +152,9 @@ struct ProtocolView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(canGoBack ? .white : Color(white: 0.3))
+                        .foregroundStyle(canGoBack ? AppTheme.textPrimary : AppTheme.textSecondary.opacity(0.45))
                         .frame(width: 36, height: 36)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -165,10 +165,10 @@ struct ProtocolView: View {
                 VStack(spacing: 2) {
                     Text(dayTitle)
                         .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text(selectedDayStart.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                         .font(.system(size: 13))
-                        .foregroundStyle(Color(white: 0.5))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
 
                 Spacer()
@@ -180,9 +180,9 @@ struct ProtocolView: View {
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(canGoForward ? .white : Color(white: 0.3))
+                        .foregroundStyle(canGoForward ? AppTheme.textPrimary : AppTheme.textSecondary.opacity(0.45))
                         .frame(width: 36, height: 36)
-                        .background(Color(white: 0.14))
+                        .background(AppTheme.surface)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -198,7 +198,7 @@ struct ProtocolView: View {
                         .foregroundStyle(EAColor.blue)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Color(white: 0.12))
+                        .background(AppTheme.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -220,15 +220,15 @@ struct ProtocolView: View {
                         .font(.system(size: 14))
                     Text(isViewingToday ? "Due today" : "Due this day")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                 }
                 Spacer()
                 Text("\(takenCount)/\(dueForSelectedDay.count)")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.background)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Color(red: 0.95, green: 0.82, blue: 0.25))
+                    .background(AppTheme.warning)
                     .clipShape(Capsule())
             }
             .padding(.horizontal, 16)
@@ -238,7 +238,7 @@ struct ProtocolView: View {
             if dueForSelectedDay.isEmpty {
                 Text("Nothing due this day.")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
             } else {
@@ -250,7 +250,7 @@ struct ProtocolView: View {
                     HStack {
                         Text(section.0.title)
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Color(white: 0.45))
+                            .foregroundStyle(AppTheme.textSecondary)
                         Spacer()
                         let allTaken = section.1.allSatisfy { $0.isTaken(on: activeDateKey) }
                         if !allTaken {
@@ -285,7 +285,7 @@ struct ProtocolView: View {
                         let isLastSection = sectionIndex == grouped.count - 1
                         let isLastItem = index == section.1.count - 1
                         if !(isLastSection && isLastItem) {
-                            Divider().overlay(Color(white: 0.18))
+                            Divider().overlay(AppTheme.border)
                                 .padding(.leading, 16)
                         }
                     }
@@ -362,21 +362,21 @@ struct ProtocolView: View {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(taken ? EAColor.green : Color(white: 0.18))
+                        .fill(taken ? EAColor.green : AppTheme.border)
                         .frame(width: 26, height: 26)
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(taken ? .black : Color(white: 0.35))
+                        .foregroundStyle(taken ? AppTheme.onPrimary : AppTheme.textSecondary)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name)
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .multilineTextAlignment(.leading)
                     Text(detailLine(item))
                         .font(.system(size: 13))
-                        .foregroundStyle(taken ? Color(white: 0.45) : Color(white: 0.55))
+                        .foregroundStyle(taken ? AppTheme.textSecondary.opacity(0.65) : AppTheme.textSecondary)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
@@ -393,7 +393,7 @@ struct ProtocolView: View {
             if items.isEmpty {
                 Text("Build your daily protocol — peptides, vitamins, or anything on your stack.")
                     .font(.caption)
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(16)
             } else {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -401,21 +401,21 @@ struct ProtocolView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.name)
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                             Text(detailLine(item))
                                 .font(.system(size: 13))
-                                .foregroundStyle(Color(white: 0.5))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                         Spacer(minLength: 8)
                         Text(item.frequencyLabel.isEmpty ? "Daily" : item.frequencyLabel)
                             .font(.system(size: 13))
-                            .foregroundStyle(Color(white: 0.5))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 14)
 
                     if index < items.count - 1 {
-                        Divider().overlay(Color(white: 0.18))
+                        Divider().overlay(AppTheme.border)
                             .padding(.leading, 16)
                     }
                 }
@@ -425,7 +425,7 @@ struct ProtocolView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color(white: 0.16), lineWidth: 1)
+                .stroke(AppTheme.border, lineWidth: 1)
         )
     }
 
@@ -452,7 +452,7 @@ struct ProtocolView: View {
                 Spacer()
                 Text(monthTitle)
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 monthChevron(systemName: "chevron.right") {
                     calendarMonth = cal.date(byAdding: .month, value: 1, to: calendarMonth) ?? calendarMonth
@@ -463,7 +463,7 @@ struct ProtocolView: View {
                 ForEach(Array(["S", "M", "T", "W", "T", "F", "S"].enumerated()), id: \.offset) { _, day in
                     Text(day)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color(white: 0.45))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
 
@@ -478,10 +478,10 @@ struct ProtocolView: View {
 
             HStack(spacing: 14) {
                 legendSwatch(color: EAColor.green, label: "all taken")
-                legendSwatch(color: Color(white: 0.35), label: "missed")
+                legendSwatch(color: AppTheme.border, label: "missed")
                 Text("tap a day to log")
                     .font(.system(size: 11))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .padding(.top, 4)
         }
@@ -510,9 +510,9 @@ struct ProtocolView: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .frame(width: 34, height: 34)
-                .background(Color(white: 0.14))
+                .background(AppTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -605,7 +605,7 @@ struct ProtocolView: View {
             switch vis {
             case .allTaken: return EAColor.green
             case .partial: return EAColor.yellow
-            case .missed, .empty, .scheduled: return Color(white: 0.22)
+            case .missed, .empty, .scheduled: return AppTheme.border
             }
         }()
 
@@ -615,7 +615,7 @@ struct ProtocolView: View {
             VStack(spacing: 4) {
                 Text("\(cell.day)")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(cell.isFuture ? Color(white: 0.35) : .white)
+                    .foregroundStyle(cell.isFuture ? AppTheme.textSecondary : AppTheme.textPrimary)
 
                 Group {
                     switch vis {
@@ -629,7 +629,7 @@ struct ProtocolView: View {
                     case .missed:
                         Text("0/\(cell.dueCount)")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Color(red: 0.95, green: 0.35, blue: 0.35))
+                            .foregroundStyle(AppTheme.danger)
                     case .partial:
                         Text("\(cell.takenCount)/\(cell.dueCount)")
                             .font(.system(size: 11, weight: .bold))
@@ -637,7 +637,7 @@ struct ProtocolView: View {
                     case .scheduled:
                         Text(cell.initials.isEmpty ? " " : cell.initials)
                             .font(.system(size: 8, weight: .semibold))
-                            .foregroundStyle(Color(white: 0.7))
+                            .foregroundStyle(AppTheme.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.55)
                     }
@@ -647,7 +647,7 @@ struct ProtocolView: View {
             .padding(.vertical, 8)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 58)
-            .background(isSelected ? Color(white: 0.16) : Color(white: 0.11))
+            .background(isSelected ? AppTheme.cardElevated : AppTheme.inputBackground)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -665,7 +665,7 @@ struct ProtocolView: View {
                 .frame(width: 12, height: 12)
             Text(label)
                 .font(.system(size: 11))
-                .foregroundStyle(Color(white: 0.45))
+                .foregroundStyle(AppTheme.textSecondary)
         }
     }
 
@@ -734,10 +734,10 @@ struct ProtocolView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Daily Reminders")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text("Morning stack alert + evening check-in")
                         .font(.caption)
-                        .foregroundStyle(Color(white: 0.5))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
             }
             .tint(EAColor.blue)
@@ -767,7 +767,7 @@ struct ProtocolView: View {
                     displayedComponents: .hourAndMinute
                 )
                 .font(.caption)
-                .foregroundStyle(Color(white: 0.5))
+                .foregroundStyle(AppTheme.textSecondary)
             }
         }
         .padding(16)

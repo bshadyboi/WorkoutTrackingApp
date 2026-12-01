@@ -14,3 +14,4 @@ web/public/sw.js.map
 web/public/swe-worker-*.js
 .vercel
 .env*
+!web/.env.example

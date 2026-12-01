@@ -103,7 +103,7 @@ export function TrainTabs({
     void (async () => {
       const id = await getActiveProgramId();
       const p = getProgram(id);
-      setProgramLabel(p.shortName);
+      setProgramLabel(p.name);
       setIsDerrick(p.id === "derrick-recomp");
     })();
   }, []);
@@ -176,7 +176,7 @@ export function TrainTabs({
         <Link
           href="/train/schedule"
           aria-label="Schedule"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] active:bg-white/5"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] active:bg-[var(--raised)]"
         >
           <IconCalendar size={19} />
         </Link>
@@ -248,6 +248,7 @@ export function TrainTabs({
           overrides={overrides}
           onOverridesChange={setOverrides}
           weekInfo={weekInfo}
+          programLabel={programLabel}
         />
       ) : null}
       {tab === "calendar" ? (
@@ -306,6 +307,7 @@ function WorkoutsTab({
   overrides,
   onOverridesChange,
   weekInfo,
+  programLabel,
 }: {
   todayName: string | null;
   todayDay: { id: string; name: string; subtitle: string } | null;
@@ -316,6 +318,7 @@ function WorkoutsTab({
   overrides: DateOverrides;
   onOverridesChange: (o: DateOverrides) => void;
   weekInfo: WeekDayInfo[];
+  programLabel: string;
 }) {
   const router = useRouter();
   const hasOverride = Object.prototype.hasOwnProperty.call(
@@ -391,7 +394,7 @@ function WorkoutsTab({
     <div className="space-y-5">
       <section className="space-y-2">
         {todayIsRest ? (
-          <div className="card space-y-3 !rounded-md !p-5 text-sm">
+          <div className="card space-y-3 !rounded-2xl !p-5 text-sm">
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-bold tracking-[0.12em] text-[var(--muted)]">
                 TODAY · {eyebrowDate}
@@ -431,7 +434,7 @@ function WorkoutsTab({
             </Link>
           </div>
         ) : todayDay ? (
-          <div className="workout-hero reg space-y-4 rounded-md border border-[var(--border-solid)] bg-[var(--card)] p-5">
+          <div className="workout-hero reg space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="hero-photo"
@@ -456,6 +459,11 @@ function WorkoutsTab({
                 </span>
               )}
             </div>
+            {programLabel ? (
+              <span className="session-program-badge w-fit">
+                {programLabel}
+              </span>
+            ) : null}
             <div>
               <h3 className="text-[26px] font-extrabold leading-tight tracking-tight">
                 {todayHead}
@@ -484,7 +492,7 @@ function WorkoutsTab({
               <Link
                 href={`/train/${todayDay.id}/session`}
                 prefetch={false}
-                className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-md bg-[var(--accent)] text-[16px] font-extrabold text-[var(--on-accent)] active:scale-[0.98]"
+                className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[16px] font-extrabold text-[var(--on-accent)] active:scale-[0.98]"
               >
                 <IconPlay size={15} />
                 {todayDone ? "Train again" : "Start workout"}
@@ -493,7 +501,7 @@ function WorkoutsTab({
                 href={`/train/${todayDay.id}`}
                 prefetch={false}
                 aria-label="Preview workout"
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card-2)] text-[var(--muted)] active:bg-white/5"
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card-2)] text-[var(--muted)] active:bg-[var(--raised)]"
               >
                 <IconEye size={20} />
               </Link>
@@ -523,7 +531,7 @@ function WorkoutsTab({
         />
       </section>
 
-      <section className="space-y-2.5">
+      <section id="workout-library" className="scroll-mt-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-bold">Your workouts</h2>
           <Link
@@ -543,7 +551,7 @@ function WorkoutsTab({
                 key={d.id}
                 href={`/train/${d.id}`}
                 prefetch={false}
-                className="relative flex items-center gap-3 p-3 active:bg-white/5"
+                className="relative flex items-center gap-3 p-3 active:bg-[var(--raised)]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -586,7 +594,7 @@ function WorkoutsTab({
       </section>
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
           <p className="text-[17px] font-extrabold tabular-nums">
             {stats.weekSessions}/{stats.scheduled || "—"}
           </p>
@@ -594,7 +602,7 @@ function WorkoutsTab({
             Sessions
           </p>
         </div>
-        <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
           <p className="text-[17px] font-extrabold tabular-nums">
             {stats.weekVolume >= 1000
               ? `${(stats.weekVolume / 1000).toFixed(1)}k`
@@ -604,7 +612,7 @@ function WorkoutsTab({
             Week lb
           </p>
         </div>
-        <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
           <p className="text-[17px] font-extrabold tabular-nums">
             {stats.streak} wk
           </p>
@@ -616,7 +624,7 @@ function WorkoutsTab({
 
       <section className="space-y-2.5">
         <h2 className="text-[17px] font-bold">History</h2>
-        <div className="overflow-hidden rounded-md border border-white/5 bg-[var(--surface)]">
+        <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
           {history.length === 0 ? (
             <p className="p-4 text-sm text-[var(--muted)]">
               No sessions logged yet.
@@ -632,7 +640,7 @@ function WorkoutsTab({
                   key={h.id}
                   href={`/train/history/${h.id}`}
                   prefetch={false}
-                  className="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-3 last:border-0 active:bg-white/5"
+                  className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 last:border-0 active:bg-[var(--raised)]"
                 >
                   <div className="min-w-0">
                     <p className="text-[14.5px] font-bold">{h.dayName}</p>
@@ -1145,7 +1153,7 @@ function TrendStat({
   const delta = value - prev;
   const show = format ?? ((n: number) => String(Math.round(n)));
   return (
-    <div className="rounded-md border border-white/5 bg-[var(--surface)] px-3 py-2.5">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
       <p className="text-[17px] font-extrabold tabular-nums">{show(value)}</p>
       <p className="text-[10.5px] font-semibold text-[var(--muted)]">{label}</p>
       {prev > 0 || value > 0 ? (
@@ -1463,7 +1471,7 @@ export function ProgressionTab({ history }: { history: Hist[] }) {
               Last {shoulderLog.recent.length} sessions
             </p>
           </div>
-          <div className="rounded-md border border-[var(--border-solid)] bg-[var(--card)] p-4">
+          <div className="rounded-2xl border border-[var(--border-solid)] bg-[var(--card)] p-4">
             <div className="flex items-end gap-1.5">
               {shoulderLog.recent.map((h) => (
                 <span
@@ -1535,18 +1543,18 @@ export function ProgressionTab({ history }: { history: Hist[] }) {
         ) : loadError ? (
           <p className="text-[13px] text-[var(--yellow)]">{loadError}</p>
         ) : series.length === 0 ? (
-          <div className="rounded-md border border-[var(--border)] bg-[var(--card)] p-4">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
             <p className="text-[13.5px] text-[var(--muted)]">
               Log a lift on two separate days and its trend shows up here.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--card)]">
+          <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
             {series.map((s, i) => (
               <div
                 key={s.name}
                 className={`flex items-center gap-3 px-4 py-3 ${
-                  i > 0 ? "border-t border-white/5" : ""
+                  i > 0 ? "border-t border-[var(--border)]" : ""
                 }`}
               >
                 <div className="min-w-0 flex-1">

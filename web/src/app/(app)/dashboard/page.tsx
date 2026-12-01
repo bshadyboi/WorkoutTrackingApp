@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { dateKey } from "@/lib/protocol";
 import type { WeightPoint } from "@/components/WeeklyWeightCard";
@@ -51,9 +51,8 @@ type DashCache = {
 type ResumeDraft = SessionDraft & { logDate?: string };
 
 export default function DashboardPage() {
-  const cached = useRef(readTabCache<DashCache>("dashboard")).current;
-  const [data, setData] = useState<DashCache | null>(cached);
-  const [refreshing, setRefreshing] = useState(!cached);
+  const [data, setData] = useState<DashCache | null>(null);
+  const [refreshing, setRefreshing] = useState(true);
   const [resumeDraft, setResumeDraft] = useState<ResumeDraft | null>(null);
   const [quickMsg, setQuickMsg] = useState("");
   const [quickEntry, setQuickEntry] = useState<{
@@ -142,6 +141,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const cached = readTabCache<DashCache>("dashboard");
+    if (cached) setData(cached);
+
     void (async () => {
       await syncWorkoutLibraryOnce();
 
@@ -566,7 +568,7 @@ export default function DashboardPage() {
                 data.tomorrowDay ? `/train/${data.tomorrowDay.id}` : "/train"
               }
               prefetch={false}
-              className="card home-next-card active:bg-white/5"
+              className="card home-next-card active:bg-[var(--raised)]"
             >
               {data.tomorrowDay ? (
                 // eslint-disable-next-line @next/next/no-img-element

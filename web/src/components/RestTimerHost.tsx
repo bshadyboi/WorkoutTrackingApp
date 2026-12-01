@@ -111,7 +111,7 @@ export function RestTimerHost() {
           }}
           role="alert"
         >
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#ffb340]">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--yellow)]">
             Background alerts off
           </p>
           <p className="text-sm font-semibold text-[var(--text)]">{pushWarn}</p>

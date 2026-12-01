@@ -2,41 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Blueprint — the program is the Aesthetics Blueprint, so the app reads like
- * the drawing set for it: matte navy stock, off-white ink, chalk-blue
- * dimension lines for measurements and progress, mono numerals.
- *
- * Colour carries one meaning each, and screens rely on that:
- *   --accent (amber)  the next action to take — Start, Finish, Log
- *   --blue   (chalk)  measurement, progress, a selected option, info
- *   --green           done — a logged set, a ticked item, a closed day
- *   --yellow          needs attention — deload week, over target
- * Don't paint an action green or a completed state amber.
- */
+/* Cobalt Slate surfaces with cobalt actions and emerald completion states. */
 :root {
-  --bg: #061321;
-  --card: #0a1c2e;
-  --card-2: #102b43;
-  --surface: #081827;
-  --raised: #15334d;
-  --field: #071726;
-  --border: #1b3850;
-  --border-solid: #274a65;
-  --text: #e9eef7;
-  --muted: #a0b8d0;
-  --dim: #7e9bb5;
-  --blue: #66c9ff;
-  --blue-dim: rgba(157, 196, 255, 0.14);
-  --on-blue: #0b1424;
-  --accent: #ffbf32;
-  --accent-dim: rgba(242, 185, 80, 0.14);
-  --on-accent: #1a1200;
-  --green: #6fcf97;
-  --on-green: #062a16;
-  --yellow: #f5a25d;
-  --red: #ff7a70;
-  --grid: rgba(140, 175, 230, 0.05);
+  --bg: #0b0e14;
+  --background: var(--bg);
+  --card: #131720;
+  --card-2: #171d29;
+  --surface: #10141d;
+  --raised: #1c2330;
+  --field: #0f131c;
+  --border: #1e2433;
+  --border-solid: #1e2433;
+  --text: #f8fafc;
+  --foreground: var(--text);
+  --muted: #94a3b8;
+  --dim: #718096;
+  --blue: #3b82f6;
+  --blue-dim: rgba(59, 130, 246, 0.14);
+  --on-blue: #f8fafc;
+  --accent: var(--blue);
+  --accent-dim: var(--blue-dim);
+  --on-accent: #f8fafc;
+  --green: #10b981;
+  --on-green: #052e22;
+  --yellow: #fbbf24;
+  --red: #f87171;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -55,13 +45,6 @@ body {
 body {
   font-family: var(--font-body), "Helvetica Neue", Arial, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  /* The drafting grid is faint on purpose: cards are solid, so it only shows
-     in the gaps between them and never sits behind text. */
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-attachment: fixed;
   /* PWA: fill notch / home indicator */
   padding: 0;
   margin: 0;
@@ -88,14 +71,14 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .card {
-  @apply rounded-md p-4;
+  @apply rounded-2xl p-4;
   background: var(--card);
-  border: 1px solid var(--border-solid);
+  border: 1px solid var(--border);
   overflow: hidden;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center rounded-md px-4 py-3 text-sm font-bold transition active:scale-[0.98] disabled:opacity-40;
+  @apply inline-flex items-center justify-center rounded-xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] disabled:opacity-40;
   letter-spacing: 0.01em;
 }
 
@@ -112,7 +95,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .btn-pill {
-  @apply inline-flex items-center justify-center rounded-[4px] px-3 py-1.5 text-xs font-bold;
+  @apply inline-flex items-center justify-center rounded-full px-3 py-1.5 text-xs font-bold;
 }
 
 .field {
@@ -135,7 +118,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .chip {
-  @apply inline-flex items-center gap-1.5 rounded-[4px] px-3.5 py-2 text-sm font-semibold;
+  @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold;
   background: var(--card-2);
   color: var(--muted);
   border: 1px solid var(--border-solid);
@@ -159,14 +142,14 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .check-box {
-  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border-2 text-sm font-bold;
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-sm font-bold;
   border-color: var(--dim);
   background: var(--card-2);
   color: transparent;
 }
 
 .check-box-on {
-  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border-2 text-sm font-bold;
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-sm font-bold;
   border-color: var(--green);
   background: var(--green);
   color: var(--on-green);
@@ -238,11 +221,11 @@ a {
   touch-action: manipulation;
 }
 .card {
-  border-radius: 10px;
-  box-shadow: 0 8px 24px #0000000d;
+  border-radius: 16px;
+  box-shadow: none;
 }
 .btn-accent:hover {
-  background: #ffd066;
+  background: var(--blue);
 }
 .btn-secondary:hover {
   border-color: var(--blue);
@@ -313,7 +296,7 @@ a {
   display: flex;
   align-items: center;
   gap: 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 14px 16px;
   color: var(--muted);
   font-weight: 600;
@@ -325,7 +308,7 @@ a {
 }
 .sidebar-link.active {
   color: var(--blue);
-  background: linear-gradient(90deg, #174c75, #10304b);
+  background: var(--blue-dim);
   box-shadow: inset 3px 0 var(--blue);
 }
 .section-tabs {
@@ -334,12 +317,12 @@ a {
   padding: 4px;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 9px;
+  border-radius: 16px;
 }
 .section-tabs button {
   flex: 1;
   min-height: 44px;
-  border-radius: 6px;
+  border-radius: 12px;
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
@@ -370,8 +353,8 @@ a {
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(90deg, #071726 8%, #071726ed 35%, #07172630 100%),
-    linear-gradient(0deg, #071726cc, transparent 70%);
+    linear-gradient(90deg, rgba(11,14,20,.96) 8%, rgba(11,14,20,.86) 35%, rgba(11,14,20,.18) 100%),
+    linear-gradient(0deg, rgba(11,14,20,.8), transparent 70%);
 }
 .workout-hero h2,
 .workout-hero h3 {
@@ -387,7 +370,7 @@ a {
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  background: #102438;
+  background: var(--card-2);
   border: 1px solid var(--border);
   border-radius: 8px;
 }
@@ -421,7 +404,7 @@ a {
 }
 .disclosure-card {
   border: 1px solid var(--border-solid);
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--card);
 }
 .disclosure-card > summary {
@@ -468,7 +451,7 @@ a {
 }
 .workout-library > a {
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--card);
 }
@@ -484,6 +467,10 @@ a {
 }
 .logger-card {
   scroll-margin-top: 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: none;
 }
 .logger-card-header {
   display: flex;
@@ -518,9 +505,6 @@ a {
   font-weight: 700;
 }
 @media (max-width: 639px) {
-  :root {
-    --grid: rgba(140, 175, 230, 0.032);
-  }
   .session-header {
     padding-right: 14px !important;
     padding-bottom: 8px !important;
@@ -717,7 +701,7 @@ a {
   min-height: 430px;
   overflow: hidden;
   border: 1px solid var(--blue);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--card);
 }
 .home-workout-hero > img {
@@ -735,8 +719,8 @@ a {
   inset: 0;
   background: linear-gradient(
     0deg,
-    #071725 43%,
-    #071725dd 58%,
+    var(--bg) 43%,
+    rgba(11,14,20,.88) 58%,
     transparent 84%
   );
 }
@@ -1017,7 +1001,7 @@ a {
     padding: 34px 20px;
     display: flex;
     flex-direction: column;
-    background: #071624;
+    background: var(--surface);
     border-right: 1px solid var(--border);
   }
   .app-header {
@@ -1056,8 +1040,8 @@ a {
   }
   .home-workout-hero::after {
     background:
-      linear-gradient(90deg, #071725 12%, #071725f5 43%, #07172522 78%),
-      linear-gradient(0deg, #071725aa, transparent 70%);
+      linear-gradient(90deg, var(--bg) 12%, rgba(11,14,20,.96) 43%, rgba(11,14,20,.14) 78%),
+      linear-gradient(0deg, rgba(11,14,20,.68), transparent 70%);
   }
   .home-workout-copy {
     top: 35px;
@@ -1150,60 +1134,45 @@ a {
   }
 }
 
-/* Blueprint 2.0 — shared mobile surfaces and photo-led training. */
-:root {
-  --bg: #031521;
-  --surface: #061c2b;
-  --card: #071e2d;
-  --card-2: #0b293c;
-  --raised: #12364d;
-  --field: #061b29;
-  --border: #173b51;
-  --border-solid: #28516a;
-  --blue: #48a9ff;
-  --blue-dim: #2085df24;
-  --accent: #ffb53e;
-  --green: #39cd80;
-}
-body { background-image: none; }
+/* Shared surfaces and photo-led workout cards. */
 .app-shell, .app-main { min-width: 0; }
 .app-main > * { max-width: 100%; }
-.card { background: linear-gradient(135deg, #0a2434, #061a28); border-radius: 9px; box-shadow: none; }
-.btn-accent { background: linear-gradient(135deg, #ffb134, #ffc15c); border: 1px solid #ffc45f; }
-.btn-secondary { background: linear-gradient(135deg, #0d2d44, #061d2e); }
+.card { background: var(--card); border-radius: 16px; box-shadow: none; }
+.btn-accent { background: var(--accent); border: 1px solid var(--accent); }
+.btn-secondary { background: var(--card-2); }
 .app-header { position: relative; border-bottom: 0; padding-bottom: 0; background: transparent; }
 .blueprint-brand { display: inline-flex; align-items: center; gap: 12px; padding: 10px 2px 2px; }
 .blueprint-brand strong { display: block; font-size: 23px; line-height: 1.1; letter-spacing: -.04em; }
 .blueprint-brand small { display: block; font-size: 11px; letter-spacing: .03em; margin-top: 3px; color: var(--muted); }
 .page-heading { font-size: clamp(28px, 4vw, 36px); }
 .reg::after { display: none; }
-.mobile-nav { padding: 0 !important; background: #071e2df5; border-top: 1px solid var(--border-solid); padding-bottom: env(safe-area-inset-bottom, 0px) !important; backdrop-filter: blur(16px); }
-.mobile-nav > div { max-width: 760px; border: 0; background: transparent; padding: 5px 6px; border-radius: 0; }
+.mobile-nav { padding: 0 !important; background: transparent; border: 0; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+.mobile-nav > div { max-width: 32rem; border: 1px solid var(--border); background: var(--surface); padding: 5px; border-radius: 20px; box-shadow: 0 12px 32px rgba(0,0,0,.4); }
 .mobile-nav button > span:nth-child(2) { font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 11px; }
 .mobile-nav button > span:last-child.absolute { display: none; }
 .training-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px; }
 .training-week a { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 9px 1px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 12px; }
 .training-week small { font-size: 9px; color: var(--muted); white-space: nowrap; }
-.training-week .today { background: linear-gradient(140deg,#114a76,#092332); border-color: var(--blue); }
+.training-week .today { background: var(--blue-dim); border-color: var(--blue); }
 .training-week i { height: 3px; width: 12px; border-radius: 5px; background: var(--border-solid); }
 .training-week i.done { background: var(--green); }
 .training-week i.planned { background: var(--blue); }
 .training-week i.rest { background: transparent; }
-.section-tabs button[aria-selected="true"] { background: linear-gradient(110deg,#176ab3,#124979); color: #fff; }
-.workout-hero { display: flex; flex-direction: column; justify-content: space-between; min-height: 240px; border-radius: 10px; padding: 16px !important; }
+.section-tabs button[aria-selected="true"] { background: var(--blue-dim); color: var(--text); }
+.workout-hero { display: flex; flex-direction: column; justify-content: space-between; min-height: 240px; border-radius: 16px; padding: 16px !important; }
 .workout-hero > .hero-photo { object-position: center 40%; }
-.workout-hero::before { background: linear-gradient(180deg,#00121bad 0%,#00121b10 45%,#00121bc9 85%); }
+.workout-hero::before { background: linear-gradient(180deg,rgba(11,14,20,.62) 0%,rgba(11,14,20,.08) 45%,rgba(11,14,20,.82) 85%); }
 .workout-hero h3 { font-size: 25px; max-width: 100%; text-shadow: 0 2px 8px #000; }
 .workout-hero .hero-actions { max-width: none; width: 100%; }
-.workout-library > a { min-height: 140px; position: relative; isolation: isolate; overflow: hidden; align-items: flex-start; padding: 14px !important; border: 1px solid var(--border-solid); border-radius: 9px; }
+.workout-library > a { min-height: 140px; position: relative; isolation: isolate; overflow: hidden; align-items: flex-start; padding: 14px !important; border: 1px solid var(--border); border-radius: 16px; }
 .workout-library .workout-cover { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
-.workout-library > a::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#001521c9,#00152108),linear-gradient(0deg,#00152199,transparent); }
+.workout-library > a::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,rgba(11,14,20,.78),rgba(11,14,20,.05)),linear-gradient(0deg,rgba(11,14,20,.6),transparent); }
 .workout-library .workout-info { padding: 0; text-shadow: 0 2px 5px #000; }
 .workout-library .workout-info p:first-child { font-size: 19px; }
-.workout-library .workout-chevron { display: block; align-self: center; color: #fff; }
-.workout-library .workout-badge { position: absolute; bottom: 12px; top: auto; right: 12px; background: #06283be6; }
+.workout-library .workout-chevron { display: block; align-self: center; color: var(--text); }
+.workout-library .workout-badge { position: absolute; bottom: 12px; top: auto; right: 12px; background: var(--surface); }
 .coach-lift-grid { display: grid; gap: 10px; }
-.coach-lift-card { display: flex; align-items: flex-start; gap: 12px; padding: 10px; border: 1px solid var(--border-solid); background: linear-gradient(120deg,#0b2638,#051a27); border-radius: 9px; }
+.coach-lift-card { display: flex; align-items: flex-start; gap: 12px; padding: 10px; border: 1px solid var(--border); background: var(--card); border-radius: 16px; }
 .coach-lift-card > img { width: 86px; height: 104px; object-fit: cover; border-radius: 7px; }
 .coach-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 14px; }
 .coach-comparison > div { padding-right: 8px; }
@@ -1217,10 +1186,10 @@ body { background-image: none; }
 .strength-detail { max-width: 700px; }
 .strength-detail select { min-height: 46px; font-weight: 600; }
 .progress-more { border-top: 1px solid var(--border); }
-.blueprint-session .session-header { background: #031521f5; }
+.blueprint-session .session-header { background: rgba(16,20,29,.96); }
 .blueprint-session .session-header .font-mono { font-family: inherit; font-size: 30px; margin-top: 6px; }
-.blueprint-session .logger-card { background: linear-gradient(140deg,#0b2536,#061b29); border-radius: 10px; }
-.blueprint-session .logger-footer { border-color: var(--blue); background: #061d2ef5; }
+.blueprint-session .logger-card { background: var(--card); border-radius: 16px; }
+.blueprint-session .logger-footer { border-color: var(--border); background: var(--surface); }
 .blueprint-session .logger-footer .text-3xl { color: var(--text); }
 .home-workout-hero { min-height: 340px; }
 .home-workout-copy h2 { font-size: 30px; }
@@ -1242,31 +1211,23 @@ body { background-image: none; }
 }
 
 
-/* Charcoal / electric blue: selected FitTrack training design. */
-:root {
-  --bg: #101215; --surface: #15181d; --card: #1b1f25; --card-2: #222830;
-  --raised: #29323d; --field: #12171d; --border: #2a323c; --border-solid: #3c4857;
-  --text: #f5f7fa; --muted: #adb7c4; --dim: #95a3b5;
-  --blue: #5aa8ff; --blue-dim: #5aa8ff1f; --on-blue: #071523;
-  --accent: #5aa8ff; --accent-dim: #5aa8ff20; --on-accent: #071523;
-  --green: #43dc91; --on-green: #062719;
-}
+/* Cobalt Slate / Emerald component refinements. */
 .card, .blueprint-session .logger-card, .coach-lift-card { background: var(--card); }
 .app-header { display: flex; align-items: center; justify-content: space-between; }
 .header-settings { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 50%; color: var(--muted); }
 .blueprint-brand small { color: var(--muted); font-size: 10px; }
 .btn-accent { background: var(--accent); border: 1px solid var(--accent); }
-.btn-accent:hover { background: #84bdff; }
+.btn-accent:hover { background: var(--blue); }
 .btn-secondary { background: var(--card-2); }
 .section-tabs button[aria-selected="true"], .training-week .today { background: var(--blue-dim); color: var(--text); }
-.mobile-nav, .blueprint-session .session-header, .blueprint-session .logger-footer { background: #15181df5; }
+.mobile-nav, .blueprint-session .session-header, .blueprint-session .logger-footer { background: var(--surface); }
 .desktop-sidebar { background: var(--surface); }
 .sidebar-link.active { background: var(--blue-dim); }
-.workout-library > a::before { background: linear-gradient(90deg,#101215e0,#10121515),linear-gradient(0deg,#10121588,transparent); }
-.workout-hero::before { background: linear-gradient(180deg,#101215a0,#10121515 45%,#101215dc); }
-.home-workout-hero::after { background: linear-gradient(0deg,#15181d 40%,#15181dce 58%,transparent 90%); }
+.workout-library > a::before { background: linear-gradient(90deg,rgba(11,14,20,.88),rgba(11,14,20,.08)),linear-gradient(0deg,rgba(11,14,20,.54),transparent); }
+.workout-hero::before { background: linear-gradient(180deg,rgba(11,14,20,.62),rgba(11,14,20,.08) 45%,rgba(11,14,20,.82)); }
+.home-workout-hero::after { background: linear-gradient(0deg,var(--card) 40%,rgba(19,23,32,.82) 58%,transparent 90%); }
 .home-workout-hero { border-color: var(--border-solid); }
-.target-settings { background: var(--blue-dim); border: 1px solid #5aa8ff55; border-radius: 10px; padding: 12px; }
+.target-settings { background: var(--blue-dim); border: 1px solid rgba(59,130,246,.36); border-radius: 16px; padding: 12px; }
 .set-target-detail { margin: 10px 0 6px; border-radius: 8px; background: var(--blue-dim); padding: 10px; font-size: 12px; }
 .set-target-detail summary { color: var(--blue); font-weight: 700; cursor: pointer; }
 .set-target-detail p { color: var(--muted); margin-top: 8px; line-height: 1.5; }
@@ -1280,5 +1241,96 @@ body { background-image: none; }
   .blueprint-session .logger-card input { font-size: 16px; }
 }
 @media (min-width: 1024px) {
-  .home-workout-hero::after { background: linear-gradient(90deg,#15181d 12%,#15181ded 43%,#15181d22 80%); }
+  .home-workout-hero::after { background: linear-gradient(90deg,var(--card) 12%,rgba(19,23,32,.92) 43%,rgba(19,23,32,.12) 80%); }
+}
+
+.session-overview {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 12px;
+}
+.session-program-badge,
+.exercise-muscle-pill,
+.exercise-side-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.session-program-badge {
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.exercise-muscle-pill {
+  background: var(--raised);
+  color: var(--muted);
+}
+.exercise-side-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.form-cue {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+}
+.form-cue summary {
+  cursor: pointer;
+  padding: 9px 11px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.form-cue p {
+  padding: 0 11px 10px;
+  line-height: 1.5;
+}
+.set-row {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.set-row[data-completed="true"] {
+  border-color: rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.08);
+}
+.set-row[data-feeder="true"] {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.08);
+}
+.feeder-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  border-radius: 999px;
+  background: var(--blue-dim);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 800;
+}
+.set-complete-button {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.set-complete-button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-green);
 }

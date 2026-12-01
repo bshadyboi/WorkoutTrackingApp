@@ -28,7 +28,7 @@ struct MealPhotoScanView: View {
                         Button { showCamera = true } label: {
                             Label("Camera", systemImage: "camera.fill")
                                 .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(AppTheme.background)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(EAColor.green)
@@ -39,7 +39,7 @@ struct MealPhotoScanView: View {
                         PhotosPicker(selection: $selectedPhoto, matching: .images) {
                             Label("Library", systemImage: "photo.on.rectangle")
                                 .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(EAColor.blue)
@@ -54,7 +54,7 @@ struct MealPhotoScanView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                                    .stroke(AppTheme.textPrimary.opacity(0.08), lineWidth: 1)
                             )
                     } else {
                         VStack(spacing: 10) {
@@ -63,10 +63,10 @@ struct MealPhotoScanView: View {
                                 .foregroundStyle(EAColor.blue)
                             Text("No photo yet")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.textPrimary)
                             Text("Use Camera for a fresh snap, or Library for an existing shot.")
                                 .font(.caption)
-                                .foregroundStyle(Color(white: 0.5))
+                                .foregroundStyle(AppTheme.textSecondary)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
@@ -80,7 +80,7 @@ struct MealPhotoScanView: View {
                             ProgressView().tint(EAColor.blue)
                             Text("Reading photo…")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(Color(white: 0.7))
+                                .foregroundStyle(AppTheme.textSecondary)
                         }
                     }
 

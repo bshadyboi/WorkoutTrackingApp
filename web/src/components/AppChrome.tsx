@@ -73,8 +73,10 @@ function Nav({ pathname }: { pathname: string }) {
               type="button"
               onClick={() => go(l.href)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 active:bg-white/5 ${
-                active ? "text-[var(--blue)]" : "text-[var(--dim)]"
+              className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors active:bg-[var(--raised)] ${
+                active
+                  ? "bg-[var(--blue-dim)] text-[var(--blue)]"
+                  : "text-[var(--muted)] hover:bg-[var(--raised)]"
               }`}
               style={{ WebkitTapHighlightColor: "transparent" }}
             >

@@ -12,20 +12,20 @@ struct CoachBriefCard: View {
                     .foregroundStyle(EAColor.blue)
                 Text("Coach brief")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 Text("On-device")
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Color(white: 0.5))
+                    .foregroundStyle(AppTheme.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color(white: 0.14))
+                    .background(AppTheme.surface)
                     .clipShape(Capsule())
             }
 
             Text(brief.headline)
                 .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 10) {
@@ -52,13 +52,13 @@ struct CoachBriefCard: View {
                         } label: {
                             Text(action.title)
                                 .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(action.kind == .train || action.kind == .recoverMissed ? .black : .white)
+                                .foregroundStyle(action.kind == .train || action.kind == .recoverMissed ? AppTheme.onPrimary : AppTheme.textPrimary)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 9)
                                 .background(
                                     action.kind == .train ? EAColor.green
                                     : action.kind == .recoverMissed ? EAColor.yellow
-                                    : Color(white: 0.16)
+                                    : AppTheme.cardElevated
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
@@ -86,7 +86,7 @@ struct CoachBriefCard: View {
                 .padding(.top, 2)
             Text(text)
                 .font(.system(size: 13))
-                .foregroundStyle(Color(white: 0.72))
+                .foregroundStyle(AppTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -108,14 +108,14 @@ struct CoachBriefHomeBanner: View {
                         .foregroundStyle(EAColor.blue)
                     Text(headline)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(white: 0.45))
+                    .foregroundStyle(AppTheme.textSecondary)
             }
             .padding(14)
             .background(EAColor.card)

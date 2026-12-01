@@ -191,13 +191,13 @@ export function ProgramHome({
           className="flex min-w-0 items-center gap-2 active:opacity-70"
         >
           <span
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[#7c5cbf] text-[11px] font-black text-[var(--text)]"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--blue)] text-[11px] font-black text-[var(--on-blue)]"
             aria-hidden
           >
             ≡
           </span>
           <span className="truncate text-[17px] font-bold text-[var(--text)]">
-            {programName} <span className="text-white/50">›</span>
+            {programName} <span className="text-[var(--muted)]">›</span>
           </span>
         </Link>
         <button
@@ -211,12 +211,12 @@ export function ProgramHome({
       </div>
 
       {menu ? (
-        <div className="rounded-md border border-white/10 bg-[#161616] p-2 text-sm">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-2 text-sm">
           <MenuRow href="/train/schedule" label="Switch program / week" />
           <MenuRow href="/train/manage" label="Edit days" />
           <button
             type="button"
-            className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left active:bg-white/5"
+            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left active:bg-[var(--surface)]"
             onClick={() => {
               setMenu(false);
               onOpenCalendar();
@@ -226,7 +226,7 @@ export function ProgramHome({
           </button>
           <button
             type="button"
-            className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left active:bg-white/5"
+            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left active:bg-[var(--surface)]"
             onClick={() => {
               setMenu(false);
               onOpenProgress();
@@ -245,7 +245,7 @@ export function ProgramHome({
         </div>
       ) : null}
 
-      <div className="rounded-md bg-[#1a1a1a] px-4 py-3.5">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3.5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[15px] font-bold text-[var(--text)]">Accelerate Your Transformation</p>
@@ -253,14 +253,14 @@ export function ProgramHome({
               4 workouts = 4x more likely to transform.
             </p>
           </div>
-          <span className="shrink-0 text-[12px] font-semibold text-[#8b8b8b]">Why 4? ›</span>
+          <span className="shrink-0 text-[12px] font-semibold text-[var(--muted)]">Why 4? ›</span>
         </div>
         <div className="mt-3.5 flex gap-1.5">
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
               className={`h-1.5 flex-1 rounded-full ${
-                i < trainedThisWeek ? "bg-white" : "bg-[#3a3a3a]"
+                i < trainedThisWeek ? "bg-[var(--green)]" : "bg-[var(--border)]"
               }`}
             />
           ))}
@@ -271,7 +271,7 @@ export function ProgramHome({
         <div className="flex items-center justify-center gap-6">
           <button
             type="button"
-            className="text-lg text-white/70"
+            className="text-lg text-[var(--muted)]"
             disabled={weekBusy}
             onClick={() => void flipWeek(-1)}
             aria-label="Previous week"
@@ -284,7 +284,7 @@ export function ProgramHome({
           </p>
           <button
             type="button"
-            className="text-lg text-white/70"
+            className="text-lg text-[var(--muted)]"
             disabled={weekBusy}
             onClick={() => void flipWeek(1)}
             aria-label="Next week"
@@ -305,7 +305,7 @@ export function ProgramHome({
               className="flex min-w-0 flex-1 flex-col items-center gap-1"
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${on ? "bg-white" : "bg-transparent"}`}
+                className={`h-1.5 w-1.5 rounded-full ${on ? "bg-[var(--blue)]" : "bg-transparent"}`}
               />
               {c.rest ? (
                 <>
@@ -343,7 +343,7 @@ export function ProgramHome({
         })}
       </div>
 
-      <div className="overflow-hidden rounded-md bg-[#111]">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
         <div className="relative h-[38vh] min-h-[240px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -366,7 +366,7 @@ export function ProgramHome({
           </div>
         </div>
         {!slot.rest ? (
-          <div className="grid grid-cols-3 border-t border-white/10 bg-black/80 py-3 text-center">
+          <div className="grid grid-cols-3 border-t border-[var(--border)] bg-[var(--surface)] py-3 text-center">
             <div>
               <p className="text-[20px] font-bold text-[var(--text)]">{exCount || "—"}</p>
               <p className="text-[11px] text-[var(--muted)]">Exercises</p>
@@ -388,7 +388,7 @@ export function ProgramHome({
           {isToday && !todayDone ? (
             <button
               type="button"
-              className="flex min-h-[48px] w-full items-center justify-center rounded-md bg-[var(--blue)] text-[15px] font-bold text-[var(--on-blue)] active:scale-[0.98]"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[var(--blue)] text-[15px] font-bold text-[var(--on-blue)] active:scale-[0.98]"
               disabled={restBusy}
               onClick={() => void completeRest()}
             >
@@ -412,7 +412,7 @@ export function ProgramHome({
             <Link
               href={viewHref}
               prefetch={false}
-              className="flex min-h-[48px] items-center justify-center rounded-md bg-[#2a2a2a] text-[15px] font-semibold text-[var(--text)] active:scale-[0.98]"
+              className="flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[15px] font-semibold text-[var(--text)] active:scale-[0.98]"
             >
               View workout
             </Link>
@@ -421,7 +421,7 @@ export function ProgramHome({
             <Link
               href={startHref}
               prefetch={false}
-              className="flex min-h-[48px] items-center justify-center rounded-md bg-[var(--blue)] text-[15px] font-bold text-[var(--on-blue)] active:scale-[0.98]"
+              className="flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--blue)] text-[15px] font-bold text-[var(--on-blue)] active:scale-[0.98]"
             >
               Start Day {slot.programDay}
             </Link>
@@ -437,7 +437,7 @@ function MenuRow({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       prefetch={false}
-      className="flex w-full items-center justify-between rounded-md px-3 py-2.5 active:bg-white/5"
+      className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 active:bg-[var(--surface)]"
     >
       {label}
     </Link>

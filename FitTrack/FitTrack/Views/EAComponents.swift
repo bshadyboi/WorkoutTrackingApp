@@ -2,12 +2,12 @@ import SwiftUI
 import Charts
 
 enum EAColor {
-    static let blue = Color(red: 0.35, green: 0.65, blue: 1.0)
-    static let green = Color(red: 0.19, green: 0.82, blue: 0.35)
-    static let yellow = Color(red: 1.0, green: 0.80, blue: 0.20)
-    static let orange = Color(red: 1.0, green: 0.70, blue: 0.15)
-    static let card = Color(red: 0.11, green: 0.11, blue: 0.12)
-    static let track = Color(red: 0.18, green: 0.18, blue: 0.20)
+    static let blue = AppTheme.primary
+    static let green = AppTheme.success
+    static let yellow = AppTheme.warning
+    static let orange = AppTheme.warning
+    static let card = AppTheme.card
+    static let track = AppTheme.border
 }
 
 struct EASparkline: View {
@@ -56,13 +56,13 @@ struct EALiftCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(name)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .lineLimit(1)
 
                 HStack(spacing: 4) {
                     Text("\(sessions) sessions · e1RM \(e1RM) lb")
                         .font(.system(size: 12))
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                     Text(statusEmoji)
                         .font(.system(size: 11))
                 }
@@ -83,7 +83,11 @@ struct EALiftCard: View {
         }
         .padding(14)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
     }
 
     private var statusLabel: String {
@@ -107,7 +111,7 @@ struct EALiftCard: View {
         case "Progressing": return EAColor.green
         case "New": return EAColor.blue
         case "Stalled": return EAColor.orange
-        default: return Color(white: 0.55)
+        default: return AppTheme.textSecondary
         }
     }
 }
@@ -145,7 +149,7 @@ struct EARecompChart: View {
                     if let date = value.as(Date.self) {
                         Text(date.formatted(.dateTime.month(.abbreviated).day()))
                             .font(.system(size: 9))
-                            .foregroundStyle(Color(white: 0.5))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
                 }
             }
@@ -153,12 +157,12 @@ struct EARecompChart: View {
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                    .foregroundStyle(Color.white.opacity(0.06))
+                    .foregroundStyle(AppTheme.textPrimary.opacity(0.06))
                 AxisValueLabel {
                     if let v = value.as(Double.self) {
                         Text("\(Int(v))")
                             .font(.system(size: 9))
-                            .foregroundStyle(Color(white: 0.45))
+                            .foregroundStyle(AppTheme.textSecondary)
                     }
                 }
             }
@@ -182,10 +186,10 @@ struct EAWorkoutRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Text(subtitle)
                         .font(.system(size: 12))
-                        .foregroundStyle(Color(white: 0.55))
+                        .foregroundStyle(AppTheme.textSecondary)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,20 +199,20 @@ struct EAWorkoutRow: View {
             Button(action: onStart) {
                 Text("Start")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.textPrimary)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 10)
-                    .background(EAColor.green)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(EAColor.blue)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .buttonStyle(.plain)
         }
         .padding(14)
         .background(EAColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(highlighted ? EAColor.blue : Color.clear, lineWidth: 1.5)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(highlighted ? EAColor.blue : AppTheme.border, lineWidth: 1)
         )
     }
 }
@@ -231,16 +235,16 @@ struct EAComplianceRing: View {
                     .rotationEffect(.degrees(-90))
                 Text(center)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.textPrimary)
             }
             .frame(width: 72, height: 72)
 
             Text(title)
                 .font(.system(size: 11))
-                .foregroundStyle(Color(white: 0.55))
+                .foregroundStyle(AppTheme.textSecondary)
             Text(subtitle)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Color(white: 0.75))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }

@@ -42,6 +42,9 @@ export default function StartTrainingPage() {
       <div><h2>{day.name}</h2><p className="mt-2 text-sm">{day.subtitle}</p></div>
       <Link className="btn-accent w-full" href={`/train/${day.id}/session`}>{resume ? "Resume workout" : "Start workout"} →</Link>
     </section> : <div className="card"><h2 className="text-xl font-bold">Rest day</h2><p className="mt-2 text-[var(--muted)]">No workout is scheduled today. You can choose a day from your plan.</p></div>}
-    <Link href="/train" className="btn-secondary w-full">Choose from my plan</Link>
+    <div className="space-y-2">
+      <Link href="/train#workout-library" className="btn-secondary w-full">Choose from my plan</Link>
+      <Link href="/train/schedule" className="block text-center text-sm font-semibold text-[var(--blue)]">Change training program</Link>
+    </div>
   </div>;
 }

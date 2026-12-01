@@ -56,7 +56,7 @@ Safari → Share → **Add to Home Screen**
 
 ## What’s included
 - Email/password auth  
-- 5-day Upper/Lower workout library (auto-seeded)  
+- Selectable training programs, including the 5-Day Shoulder-Safe ULPPL split
 - Live set logging with previous weights  
 - Daily nutrition / sleep / steps log  
 - Coach invite + read-only athlete dashboard  
