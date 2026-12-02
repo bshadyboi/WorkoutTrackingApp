@@ -128,7 +128,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .padding(.bottom, 120)
+            .padding(.bottom, 144)
         }
         .background(AppTheme.background)
         .onAppear {
@@ -442,8 +442,8 @@ struct HomeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
-        .padding(.bottom, 24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 28)
+        .frame(maxWidth: .infinity, minHeight: 176, alignment: .topLeading)
         .background(EAColor.card)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
         .overlay(
@@ -671,8 +671,8 @@ struct HomeView: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 12)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
         .background(EAColor.card)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
         .overlay(
@@ -710,8 +710,8 @@ struct HomeView: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 12)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
         .background(EAColor.card)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
         .overlay(

@@ -29,9 +29,9 @@ struct WorkoutSessionHeader: View {
                     Spacer()
                     Text("\(progressPercent)%")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(AppTheme.gold)
+                        .foregroundStyle(AppTheme.primary)
                 }
-                PremiumProgressBar(value: progressValue)
+                PremiumProgressBar(value: progressValue, tint: AppTheme.primary)
                     .frame(height: 2)
             }
 
@@ -60,6 +60,8 @@ struct ActiveExerciseList: View {
     var onWeightChange: (Int, Int, Int) -> Void
     var onRepsChange: (Int, Int, Int) -> Void
     var onRIRChange: (Int, Int, Int?) -> Void
+    var onSwapExercise: ((Int) -> Void)? = nil
+    var onAddSet: ((Int) -> Void)? = nil
 
     var body: some View {
         ForEach(exercises.indices, id: \.self) { exerciseIndex in
@@ -72,7 +74,9 @@ struct ActiveExerciseList: View {
                 onSetToggle: onSetToggle,
                 onWeightChange: onWeightChange,
                 onRepsChange: onRepsChange,
-                onRIRChange: onRIRChange
+                onRIRChange: onRIRChange,
+                onSwapExercise: onSwapExercise,
+                onAddSet: onAddSet
             )
         }
     }
@@ -88,93 +92,174 @@ private struct ActiveExerciseCard: View {
     var onWeightChange: (Int, Int, Int) -> Void
     var onRepsChange: (Int, Int, Int) -> Void
     var onRIRChange: (Int, Int, Int?) -> Void
+    var onSwapExercise: ((Int) -> Void)?
+    var onAddSet: ((Int) -> Void)?
+    @State private var isFormCueExpanded = false
 
     private var isExpanded: Bool {
         expandedExerciseID == exercise.id
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Button {
-                expandedExerciseID = isExpanded ? nil : exercise.id
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 10) {
+                Button {
+                    expandedExerciseID = isExpanded ? nil : exercise.id
+                } label: {
+                    VStack(alignment: .leading, spacing: 9) {
                         Text(exercise.name)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(AppTheme.gold)
-                        if let lastSession {
-                            Text("Previous: \(lastSession)")
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.gold.opacity(0.85))
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                            .multilineTextAlignment(.leading)
+                        HStack(spacing: 7) {
+                            Text(exercise.muscle)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 6)
+                                .background(AppTheme.border)
+                                .clipShape(Capsule())
+                            if exercise.name.localizedCaseInsensitiveContains("/ arm") {
+                                Text("/ arm")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(AppTheme.primary)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 6)
+                                    .background(AppTheme.primaryMuted)
+                                    .clipShape(Capsule())
+                            }
+                            Text("\(exercise.sets.filter(\.isCompleted).count)/\(exercise.sets.count)")
+                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .monospacedDigit()
                         }
-                        Text(exercise.muscle)
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.textSecondary)
                     }
-                    Spacer()
-                    Text("\(exercise.sets.filter(\.isCompleted).count)/\(exercise.sets.count)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(AppTheme.gold)
-                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .padding(.vertical, 16)
+                .buttonStyle(.plain)
+
+                Menu {
+                    if let onSwapExercise {
+                        Button {
+                            onSwapExercise(exerciseIndex)
+                        } label: {
+                            Label("Swap exercise", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    }
+                    if let videoURL = URL(string: exercise.videoURL), !exercise.videoURL.isEmpty {
+                        Link(destination: videoURL) {
+                            Label("Watch demo", systemImage: "play.rectangle")
+                        }
+                    }
+                    if let onAddSet {
+                        Button {
+                            onAddSet(exerciseIndex)
+                        } label: {
+                            Label("Add set", systemImage: "plus")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .frame(width: 38, height: 38)
+                        .background(AppTheme.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .stroke(AppTheme.border, lineWidth: 1)
+                        )
+                }
+                .accessibilityLabel("Exercise options")
             }
-            .buttonStyle(.plain)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        isFormCueExpanded.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("Form Cue")
+                            .font(.system(size: 12, weight: .semibold))
+                        Spacer()
+                        Image(systemName: isFormCueExpanded ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .foregroundStyle(AppTheme.textSecondary)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 9)
+                    .background(AppTheme.border)
+                    .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+
+                if isFormCueExpanded {
+                    Text(exercise.instructions.isEmpty ? "No form cue available." : exercise.instructions)
+                        .font(.system(size: 13))
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(AppTheme.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+            }
 
             if isExpanded {
-                HStack {
-                    Spacer()
-                    WatchDemoButton(videoURL: exercise.videoURL, compact: true)
-                }
-                .padding(.bottom, 8)
-
-                HStack(spacing: 8) {
-                    Text("Set")
-                        .font(.caption2)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .frame(width: 28, alignment: .leading)
-                    Text("lbs")
-                        .font(.caption2)
-                        .foregroundStyle(AppTheme.textSecondary)
+                HStack(spacing: 6) {
+                    Text("SET")
+                        .frame(width: 42, alignment: .leading)
+                    Text("PREVIOUS")
+                        .frame(width: 72, alignment: .leading)
+                    Text("LBS")
                         .frame(maxWidth: .infinity)
-                    Text("Reps")
-                        .font(.caption2)
-                        .foregroundStyle(AppTheme.textSecondary)
+                    Text("REPS")
                         .frame(maxWidth: .infinity)
-                    Text("RIR")
-                        .font(.caption2)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .frame(width: 44)
-                    Spacer().frame(width: 28)
+                    Spacer().frame(width: 40)
                 }
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(AppTheme.textSecondary)
                 .padding(.horizontal, 8)
-                .padding(.bottom, 8)
 
-                ForEach(exercise.sets.indices, id: \.self) { setIndex in
-                    ActiveSetRow(
-                        set: exercise.sets[setIndex],
-                        exerciseIndex: exerciseIndex,
-                        setIndex: setIndex,
-                        focusedField: focusedField,
-                        onSetToggle: onSetToggle,
-                        onWeightChange: onWeightChange,
-                        onRepsChange: onRepsChange,
-                        onRIRChange: onRIRChange
-                    )
+                VStack(spacing: 6) {
+                    ForEach(exercise.sets.indices, id: \.self) { setIndex in
+                        ActiveSetRow(
+                            set: exercise.sets[setIndex],
+                            hasCrownSet: exercise.hasCrownSet,
+                            previousLabel: exercise.sets[setIndex].previousLabel
+                                ?? (setIndex == 0 ? lastSession : nil),
+                            exerciseIndex: exerciseIndex,
+                            setIndex: setIndex,
+                            focusedField: focusedField,
+                            onSetToggle: onSetToggle,
+                            onWeightChange: onWeightChange,
+                            onRepsChange: onRepsChange,
+                            onRIRChange: onRIRChange
+                        )
+                    }
                 }
-                .padding(.bottom, 12)
             }
-
-            GoldDivider()
         }
+        .padding(14)
+        .background(AppTheme.card)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
+        .animation(.easeInOut(duration: 0.18), value: isFormCueExpanded)
+        .animation(.easeInOut(duration: 0.18), value: isExpanded)
     }
 }
 
 private struct ActiveSetRow: View {
     let set: ActiveSet
+    let hasCrownSet: Bool
+    let previousLabel: String?
     let exerciseIndex: Int
     let setIndex: Int
     var focusedField: FocusState<ActiveWorkoutField?>.Binding
@@ -183,12 +268,44 @@ private struct ActiveSetRow: View {
     var onRepsChange: (Int, Int, Int) -> Void
     var onRIRChange: (Int, Int, Int?) -> Void
 
+    private var setLabel: String {
+        guard !set.isCrown else { return "F1" }
+        return "W\(max(1, set.setNumber - (hasCrownSet ? 1 : 0)))"
+    }
+
     var body: some View {
-        HStack(spacing: 8) {
-            Text(set.displayLabel)
-                .font(.caption.monospacedDigit().weight(.semibold))
+        HStack(spacing: 6) {
+            Menu {
+                Section("Reps in reserve") {
+                    Button("3 RIR") { onRIRChange(exerciseIndex, setIndex, 3) }
+                    Button("2 RIR") { onRIRChange(exerciseIndex, setIndex, 2) }
+                    Button("1 RIR") { onRIRChange(exerciseIndex, setIndex, 1) }
+                    Button("0 RIR") { onRIRChange(exerciseIndex, setIndex, 0) }
+                    Button("Clear RIR") { onRIRChange(exerciseIndex, setIndex, nil) }
+                }
+            } label: {
+                VStack(spacing: 1) {
+                    Text(setLabel)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    if let rir = set.rir {
+                        Text("RIR \(rir)")
+                            .font(.system(size: 8, weight: .semibold))
+                    }
+                }
+                .foregroundStyle(set.isCrown ? AppTheme.primary : AppTheme.textSecondary)
+                .frame(width: 42, height: 40)
+                .background(set.isCrown ? AppTheme.primary.opacity(0.15) : AppTheme.surface)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Tap to set reps in reserve")
+
+            Text(previousLabel ?? "—")
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 .foregroundStyle(AppTheme.textSecondary)
-                .frame(width: 28, alignment: .leading)
+                .monospacedDigit()
+                .lineLimit(1)
+                .frame(width: 72, alignment: .leading)
 
             SetValueField(
                 value: Binding(
@@ -199,6 +316,7 @@ private struct ActiveSetRow: View {
                 focused: focusedField,
                 equals: .weight(set.id)
             )
+            .frame(maxWidth: .infinity)
 
             SetValueField(
                 value: Binding(
@@ -209,44 +327,31 @@ private struct ActiveSetRow: View {
                 focused: focusedField,
                 equals: .reps(set.id)
             )
-
-            Button {
-                let next: Int?
-                switch set.rir {
-                case nil: next = 3
-                case 3: next = 2
-                case 2: next = 1
-                case 1: next = 0
-                default: next = nil
-                }
-                onRIRChange(exerciseIndex, setIndex, next)
-            } label: {
-                Text(set.rir.map(String.init) ?? "RIR")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(set.rir == nil ? AppTheme.textSecondary : AppTheme.textPrimary)
-                    .frame(width: 44, height: 34)
-                    .background(AppTheme.inputBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
 
             Button {
                 onSetToggle(exerciseIndex, setIndex, !set.isCompleted)
             } label: {
                 Image(systemName: set.isCompleted ? "checkmark" : "circle")
-                    .foregroundStyle(set.isCompleted ? AppTheme.success : AppTheme.textSecondary)
-                    .frame(width: 28, height: 28)
-                    .overlay(Circle().stroke(set.isCompleted ? AppTheme.success : AppTheme.textSecondary.opacity(0.4), lineWidth: 1))
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(set.isCompleted ? AppTheme.onPrimary : AppTheme.textSecondary)
+                    .frame(width: 40, height: 44)
+                    .background(set.isCompleted ? AppTheme.success : AppTheme.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(set.isCompleted ? AppTheme.success : AppTheme.border, lineWidth: 1)
+                    )
             }
             .buttonStyle(.plain)
         }
-        .padding(.vertical, 8)
         .padding(.horizontal, 8)
+        .padding(.vertical, 4)
         .background(
             set.isCompleted
                 ? AppTheme.success.opacity(0.08)
-                : AppTheme.surface.opacity(0.5)
+                : Color.clear
         )
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
