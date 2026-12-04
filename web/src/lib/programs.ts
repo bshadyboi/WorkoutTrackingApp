@@ -22,7 +22,10 @@ import { NT_TIP, NT_WEEKLY_LABELS, NT_WORKOUTS } from "@/lib/ntCoaching";
 import { PPL_WEEKLY_LABELS } from "@/lib/weekdaySchedule";
 import { SHOULDER_SAFE_ULPPL_WORKOUTS } from "@/lib/shoulderSafeUlppl";
 
+import { NT_BRO_WORKOUTS, NT_BRO_WEEKLY_LABELS, NT_BRO_TIP, seedNtBroSlots } from "@/lib/ntModifiedBro";
+
 export type ProgramId =
+  | "nt-modified-bro"
   | "shoulder-safe-ulppl"
   | "ppl-aesthetics"
   | "elevate-challenge"
@@ -44,6 +47,17 @@ export type ProgramDef = {
 };
 
 export const PROGRAMS: Record<ProgramId, ProgramDef> = {
+  "nt-modified-bro": {
+    id: "nt-modified-bro",
+    name: "NT Modified Bro Split — Aesthetics Edition",
+    shortName: "NT Modified Bro",
+    description: "Six lifting days, Sunday rest. 36 exercise slots, 72 planned working sets, 10–15 reps.",
+    weeklyLabels: NT_BRO_WEEKLY_LABELS,
+    tip: NT_BRO_TIP,
+    workouts: NT_BRO_WORKOUTS,
+    dayNames: NT_BRO_WORKOUTS.map(w => w.name),
+    seedSlots: seedNtBroSlots,
+  },
   "shoulder-safe-ulppl": {
     id: "shoulder-safe-ulppl",
     name: "5-Day Shoulder-Safe ULPPL",
@@ -118,6 +132,7 @@ export const DEFAULT_PROGRAM_ID: ProgramId = "derrick-recomp";
 
 export function isProgramId(v: unknown): v is ProgramId {
   return (
+    v === "nt-modified-bro" ||
     v === "shoulder-safe-ulppl" ||
     v === "ppl-aesthetics" ||
     v === "elevate-challenge" ||

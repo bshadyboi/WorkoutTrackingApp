@@ -1,0 +1,15 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+const sandbox = { exports: {} };
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/ntModifiedBro.ts','utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,sandbox);
+const {NT_BRO_WORKOUTS,seedNtBroSlots,ntBroRestSeconds}=sandbox.exports;
+assert.equal(NT_BRO_WORKOUTS.length,6);
+assert.equal(NT_BRO_WORKOUTS.flatMap(w=>w.exercises).reduce((n,e)=>n+e.defaultSets,0),72);
+assert.ok(NT_BRO_WORKOUTS.every(w=>w.exercises.every(e=>e.defaultSets===2 && e.workingRepRange==='2×10–15' && !e.hasCrownSet)));
+const days=NT_BRO_WORKOUTS.map((w,i)=>({id:String(i),name:w.name}));
+assert.equal(JSON.stringify(seedNtBroSlots(days)),JSON.stringify([null,'0','1','2','3','4','5']));
+assert.equal(ntBroRestSeconds('Hack Squat'),180);
+assert.equal(ntBroRestSeconds('One-Arm Cable Lateral Raise'),90);
+console.log('NT modified bro split: schedule, 72 sets, rep ranges and rest defaults passed.');

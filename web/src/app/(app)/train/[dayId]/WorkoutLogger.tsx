@@ -30,6 +30,7 @@ import {
 import { splitWarmupBlock } from "@/lib/prehab";
 import { derrickRecompGuidance, derrickRecompWeek } from "@/lib/derrickRecomp";
 import { NT_RIR_TARGET } from "@/lib/ntCoaching";
+import { NT_BRO_PREFIX, ntBroRestSeconds } from "@/lib/ntModifiedBro";
 import { dateKey } from "@/lib/protocol";
 import { Explain } from "@/components/Explain";
 import { isUnilateral, rightSideKey } from "@/lib/unilateral";
@@ -223,6 +224,10 @@ export function WorkoutLogger({
   /** YYYY-MM-DD when backfilling a past workout */
   logDate?: string;
 }) {
+  const broDay = dayName.startsWith(NT_BRO_PREFIX);
+  const [broRecovery, setBroRecovery] = useState(true);
+  useEffect(() => { try { setBroRecovery(localStorage.getItem("ft-bro-recovery") !== "off"); } catch { /* default to recovery */ } }, []);
+  const ntTarget = broDay && broRecovery ? 3 : NT_RIR_TARGET;
   const router = useRouter();
   const supabaseRef = useRef(createClient());
   const [, startTransition] = useTransition();
@@ -287,7 +292,7 @@ export function WorkoutLogger({
     () => {
       const init: Record<string, number> = {};
       for (const ex of baseSorted) {
-        init[ex.id] = getRestPref(ex.name, defaultRestSeconds(ex, 0));
+        init[ex.id] = getRestPref(ex.name, broDay ? ntBroRestSeconds(ex.name) : defaultRestSeconds(ex, 0));
       }
       return init;
     },
@@ -336,11 +341,11 @@ export function WorkoutLogger({
   const rirTarget = useMemo(
     () =>
       ntDay
-        ? NT_RIR_TARGET
+        ? ntTarget
         : (derrickRecompGuidance(
             derrickRecompWeek(logDate ?? dateKey(new Date())),
           )?.rirTarget ?? null),
-    [logDate, ntDay],
+    [logDate, ntDay, ntTarget],
   );
   const [rirExplained, setRirExplained] = useState(true);
   useEffect(() => {
@@ -1777,7 +1782,9 @@ export function WorkoutLogger({
               </div>
 
               {ntDay && !isCardio && <div className="target-settings">
-                <p className="text-sm font-semibold">NT targets · {ex.working_rep_range} · {NT_RIR_TARGET} RIR</p>
+                <p className="text-sm font-semibold">NT targets · {ex.working_rep_range} · {broDay ? (broRecovery ? "3+ RIR · recovery" : "1–2 RIR") : `${NT_RIR_TARGET} RIR`}</p>
+                {broDay && <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={broRecovery} onChange={e => { setBroRecovery(e.target.checked); try { localStorage.setItem("ft-bro-recovery", e.target.checked ? "on" : "off"); } catch { /* session setting */ } }} /> Shoulder recovery mode · no load increases; swap or skip painful movements</label>}
+                {broDay && <p className="mt-2 text-xs text-[var(--muted)]">Set 2: same weight or back-off. Rest 2–4 min for compounds, 1–2 min for isolation. No forced failure, partials or drop sets.</p>}
                 <label className="mt-2 flex items-center justify-between gap-3 text-xs text-[var(--muted)]">Equipment increment
                   <select aria-label={`Weight increment for ${name}`} className="field !w-auto !py-2" value={loadIncrements[name] ?? 0} onChange={e => { const next = { ...loadIncrements, [name]: Number(e.target.value) }; setLoadIncrements(next); try { localStorage.setItem("ft-load-increments", JSON.stringify(next)); } catch { /* Session choice still works. */ } }}>
                     <option value={0}>Choose lb</option>{[1,2.5,5,10,15,20].map(n => <option key={n} value={n}>{n} lb</option>)}
@@ -1862,7 +1869,7 @@ export function WorkoutLogger({
                     const suggestion =
                       set.isWarmup || isCardio
                         ? null
-                        : ntDay ? suggestNTTarget({ previous: prevRaw, previousSets: prevList, expectedSets: ex.default_sets, repRange: ex.working_rep_range, targetRir: NT_RIR_TARGET, increment: loadIncrements[name] ?? 0, noLoadIncrease: sided && leftLimited }) : suggestOverload({
+                        : ntDay ? suggestNTTarget({ previous: prevRaw, previousSets: prevList, expectedSets: ex.default_sets, repRange: ex.working_rep_range, targetRir: ntTarget, increment: loadIncrements[name] ?? 0, noLoadIncrease: (broDay && broRecovery) || (sided && leftLimited) }) : suggestOverload({
                             previous: prevRaw,
                             repRange:
                               ex.has_crown_set && i === 0
@@ -1871,7 +1878,7 @@ export function WorkoutLogger({
                             noLoadIncrease: sided && leftLimited,
                           });
                     const suggestionR = sided
-                      ? ntDay ? suggestNTTarget({ previous: prevRawR, previousSets: prevRList, expectedSets: ex.default_sets, repRange: ex.working_rep_range, targetRir: NT_RIR_TARGET, increment: loadIncrements[name] ?? 0 }) : suggestOverload({
+                      ? ntDay ? suggestNTTarget({ previous: prevRawR, previousSets: prevRList, expectedSets: ex.default_sets, repRange: ex.working_rep_range, targetRir: ntTarget, increment: loadIncrements[name] ?? 0, noLoadIncrease: broDay && broRecovery }) : suggestOverload({
                           previous: prevRawR,
                           repRange:
                             ex.has_crown_set && i === 0
@@ -2162,7 +2169,7 @@ export function WorkoutLogger({
                               <span className="basis-full text-[11.5px] text-[var(--muted)]">
                                 How many more reps could you have done?{" "}
                                 {ntDay
-                                  ? "NT wants every hard set close to failure — 0 or 1 left."
+                                  ? (broDay ? (broRecovery ? "Recovery: leave at least 3 reps in reserve; skip painful lifts." : "Leave 1–2 reps in reserve.") : "NT wants every hard set close to failure — 0 or 1 left.")
                                   : `Your plan wants ${rirTarget ?? "1–3"} left this week.`}
                               </span>
                             ) : null}
@@ -2741,7 +2748,7 @@ export function WorkoutLogger({
               previous: previousByExercise[key] ?? [],
               best: sided ? undefined : bestByExercise[name],
               repRange: ex.working_rep_range, expectedSets: ex.default_sets,
-              increment: loadIncrements[name] ?? 0, nt: ntDay, noLoadIncrease: side === "L" && leftLimited,
+              increment: loadIncrements[name] ?? 0, nt: ntDay, noLoadIncrease: (broDay && broRecovery) || (side === "L" && leftLimited),
             }) };
           });
         })}

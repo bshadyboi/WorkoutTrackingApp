@@ -68,7 +68,7 @@ export default function TrainSchedulePage() {
     setActiveId(id);
     setMsg(
       replace
-        ? `Switched to ${getProgram(id).shortName} — previous split replaced`
+        ? `Switched to ${getProgram(id).shortName} — calendar reset; templates retained`
         : `Switched to ${getProgram(id).shortName} — previous days kept in Manage`
     );
     try {
@@ -255,25 +255,15 @@ export default function TrainSchedulePage() {
               Switch to {getProgram(confirmId).shortName}?
             </p>
             <p className="text-sm text-[var(--muted)]">
-              Replace removes your current split’s days and loads this program’s
-              workouts + weekly schedule. Keep both leaves old days in Manage
-              but switches the calendar.
+              Your existing workouts, exercise substitutions, and history stay saved. The weekly calendar changes to the selected program; existing date overrides stay in place.
             </p>
             <button
               type="button"
               className="btn-accent w-full"
               disabled={busy}
-              onClick={() => void switchProgram(confirmId, true)}
-            >
-              Replace current split
-            </button>
-            <button
-              type="button"
-              className="btn-secondary w-full"
-              disabled={busy}
               onClick={() => void switchProgram(confirmId, false)}
             >
-              Keep both · switch schedule only
+              Switch program · keep history
             </button>
             <button
               type="button"

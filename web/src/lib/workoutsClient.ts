@@ -134,45 +134,22 @@ async function upsertTemplateDay(
   sortOrder: number
 ) {
   const supabase = createClient();
-  const { data: existingRows } = await supabase
+  const { data: existingRows, error: existingError } = await supabase
     .from("workout_days")
     .select("id")
     .eq("user_id", userId)
     .eq("name", template.name)
     .order("sort_order");
 
+  if (existingError) throw existingError;
   const rows = existingRows ?? [];
   let dayId = rows[0]?.id as string | undefined;
 
-  // Collapse accidental duplicates (same name inserted more than once)
-  for (const extra of rows.slice(1)) {
-    await supabase.from("workout_exercises").delete().eq("workout_day_id", extra.id);
-    await supabase.from("workout_days").delete().eq("id", extra.id);
-  }
+  // Existing days may contain saved substitutions or in-progress drafts.
+  // Never replace their exercise IDs or delete their templates when switching.
+  if (dayId) return dayId;
 
-  if (dayId) {
-    await supabase
-      .from("workout_days")
-      .update({ subtitle: template.subtitle, sort_order: sortOrder })
-      .eq("id", dayId);
-
-    await supabase.from("workout_exercises").delete().eq("workout_day_id", dayId);
-    await supabase.from("workout_exercises").insert(
-      template.exercises.map((ex, i) => ({
-        workout_day_id: dayId!,
-        name: ex.name,
-        muscle: ex.muscle,
-        default_sets: ex.defaultSets,
-        has_crown_set: ex.hasCrownSet,
-        crown_rep_range: ex.crownRepRange,
-        working_rep_range: ex.workingRepRange,
-        sort_order: i,
-      }))
-    );
-    return dayId;
-  }
-
-  const { data: inserted } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("workout_days")
     .insert({
       user_id: userId,
@@ -184,9 +161,9 @@ async function upsertTemplateDay(
     .single();
   dayId = inserted?.id;
 
-  if (!dayId) return null;
+  if (insertError || !dayId) throw new Error(insertError?.message ?? "Could not create workout day");
 
-  await supabase.from("workout_exercises").insert(
+  const { error: exerciseError } = await supabase.from("workout_exercises").insert(
     template.exercises.map((ex, i) => ({
       workout_day_id: dayId!,
       name: ex.name,
@@ -198,6 +175,11 @@ async function upsertTemplateDay(
       sort_order: i,
     }))
   );
+  if (exerciseError) {
+    // Only roll back the empty, newly created template; never existing data.
+    await supabase.from("workout_days").delete().eq("id", dayId).eq("user_id", userId);
+    throw new Error(exerciseError.message);
+  }
   return dayId;
 }
 
@@ -253,13 +235,14 @@ async function applyWeeklySlots(
     .eq("user_id", userId)
     .maybeSingle();
 
-  await supabase.from("training_schedules").upsert({
+  const { error: scheduleError } = await supabase.from("training_schedules").upsert({
     user_id: userId,
     day_ids: slots,
     date_overrides: clearOverrides ? {} : (sched?.date_overrides ?? {}),
     updated_at: new Date().toISOString(),
     updated_by: userId,
   });
+  if (scheduleError) throw new Error(scheduleError.message);
 }
 
 async function setActiveProgram(userId: string, programId: ProgramId) {
@@ -270,7 +253,7 @@ async function setActiveProgram(userId: string, programId: ProgramId) {
     .eq("id", userId);
 
   // Column may not exist yet — ignore so apply still works
-  if (error && !/active_program/i.test(error.message)) {
+  if (error) {
     throw new Error(error.message);
   }
 }
@@ -296,13 +279,13 @@ export async function getActiveProgramId(): Promise<ProgramId> {
 
 /**
  * Switch training program.
- * replace=true removes the other program's day templates and clears date overrides.
+ * Templates are always retained; replace=true only clears calendar overrides.
  */
 export async function applyProgram(
   programId: ProgramId,
   opts: { replace?: boolean } = {}
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const replace = opts.replace !== false;
+  const replace = opts.replace === true;
   const supabase = createClient();
   const {
     data: { session },
@@ -313,26 +296,7 @@ export async function applyProgram(
   const program = getProgram(programId);
 
   try {
-    await dedupeWorkoutDaysByName(user.id);
-
-    // Drop legacy obsolete names always
-    await removeDaysByName(user.id, [...OBSOLETE_WORKOUT_NAMES]);
-    if (programId === "elevate-challenge") {
-      await removeDaysByName(user.id, LEGACY_ELEVATE_DAY_NAMES);
-    }
-    if (programId === "derrick-recomp") {
-      await removeDaysByName(user.id, LEGACY_DERRICK_DAY_NAMES);
-    }
-
-    if (replace) {
-      const otherNames = Object.values(
-        (await import("@/lib/programs")).PROGRAMS
-      )
-        .filter((p) => p.id !== programId)
-        .flatMap((p) => p.dayNames);
-      await removeDaysByName(user.id, otherNames);
-    }
-
+    // All program changes retain existing templates, customizations and logs.
     const dayIds: { id: string; name: string }[] = [];
     for (const [i, template] of program.workouts.entries()) {
       const id = await upsertTemplateDay(user.id, template, i);
@@ -340,10 +304,11 @@ export async function applyProgram(
     }
 
     // Re-fetch all days so seedSlots can resolve IDs
-    const { data: allDays } = await supabase
+    const { data: allDays, error: allDaysError } = await supabase
       .from("workout_days")
       .select("id, name")
       .eq("user_id", user.id);
+    if (allDaysError) throw new Error(allDaysError.message);
     const days = (allDays ?? []).map((d) => ({ id: d.id, name: d.name }));
 
     await applyWeeklySlots(user.id, programId, days, replace);
@@ -377,7 +342,7 @@ async function updateNTTwoSetPlan() {
   const { data: days, error } = await supabase.from("workout_days").select("id, name")
     .eq("user_id", auth.user.id).like("name", "NT %");
   if (error || !days?.length) return;
-  for (const day of days) {
+  for (const day of days.filter(d => !d.name.startsWith("NT Bro · "))) {
     const { data: exercises, error: readError } = await supabase.from("workout_exercises")
       .select("id, name, muscle, working_rep_range").eq("workout_day_id", day.id);
     if (readError) return;
@@ -407,25 +372,10 @@ export async function syncWorkoutLibraryOnce() {
   if (typeof window === "undefined") return;
 
   await updateNTTwoSetPlan();
-  // Explicit NT selection must not be replaced by the legacy automatic switch.
-  if (await getActiveProgramId() === "nt-coaching") return;
-  await applyLeftShoulderSwaps();
-
-  // Soft-switch to Derrick Recomp; keep Elevate / PPL templates in Manage
-  if (localStorage.getItem(SWITCH_DERRICK_FLAG) !== "1") {
-    const res = await applyProgram("derrick-recomp", { replace: true });
-    if (res.ok) {
-      try {
-        localStorage.setItem(SWITCH_DERRICK_FLAG, "1");
-        localStorage.setItem(FLAG, "1");
-      } catch {
-        /* ignore */
-      }
-      await applyDerrickBaselineMacros();
-      await restUntilProgramStart();
-    }
-    return;
-  }
+  // Respect account-selected programs on every device. Never auto-switch to
+  // Derrick or rewrite existing exercise templates on first visit.
+  const active = await getActiveProgramId();
+  if (active === "nt-coaching" || active === "nt-modified-bro") return;
 
   if (localStorage.getItem(FLAG) === "1") return;
 
