@@ -1,21 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { UnregisterServiceWorkers } from "@/components/UnregisterServiceWorkers";
-
-const body = Barlow({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "FitTrack",
@@ -55,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${body.variable} ${mono.variable}`}>
+    <html lang="en">
       <head>
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link

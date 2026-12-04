@@ -1334,3 +1334,6 @@ a {
   background: var(--green);
   color: var(--on-green);
 }
+
+/* Local system font stacks keep builds independent of Google Fonts. */
+:root { --font-body: Barlow, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
