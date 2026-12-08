@@ -11,6 +11,7 @@ import {
   type SwapRecommendation,
 } from "@/lib/exerciseCatalog";
 import { exercisePhoto } from "@/lib/exercisePhotos";
+import { adamYuSwapNames } from "@/lib/ntModifiedBro";
 
 /** How sure the scan was, said plainly — the photo decides, not the app. */
 const CONFIDENCE = {
@@ -84,6 +85,7 @@ function SwapRow({
           {item.name}
         </p>
         <MusclePills muscle={item.muscle} />
+        {item.source && <p className="mt-1 text-[10px] text-[var(--muted)]">{item.source === "blueprint" ? "Adam Yu · Blueprint" : "NT program option"}</p>}
       </div>
       <span
         className={`ml-auto grid h-7 w-7 place-content-center rounded-full border ${selected ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--on-blue)]" : "border-[var(--dim)]"}`}
@@ -98,12 +100,14 @@ function SwapRow({
 export function SwapExerciseSheet({
   currentName,
   muscle,
+  dayName = "",
   onClose,
   onSwapHere,
   onSwapAll,
 }: {
   currentName: string;
   muscle: string;
+  dayName?: string;
   onClose: () => void;
   onSwapHere: (name: string) => void;
   onSwapAll: (name: string) => void | Promise<void>;
@@ -154,8 +158,8 @@ export function SwapExerciseSheet({
   }
 
   const library = useMemo(
-    () => getSwapRecommendations(currentName, muscle),
-    [currentName, muscle],
+    () => getSwapRecommendations(currentName, muscle, dayName),
+    [currentName, muscle, dayName],
   );
 
   const searchHits = useMemo(
@@ -173,6 +177,9 @@ export function SwapExerciseSheet({
       .filter((m) => (q ? m.name.toLowerCase().includes(q) : true));
   }, [mine, currentName, query, searching]);
   const recommendations = library.filter((s) => s.recommended);
+  const blueprint = adamYuSwapNames(currentName, dayName);
+  const preferred = recommendations.filter(s => s.source);
+  const blocked = blueprint?.filter(name => restrictionFor(name)) ?? [];
   const similar = library.filter((s) => s.similar && !s.recommended);
   const list = searching ? searchHits : null;
 
@@ -261,6 +268,12 @@ export function SwapExerciseSheet({
             </button>
             <p className="mt-1 text-xs text-[var(--muted)]">No separate form needed. Choose where to apply it below. It appears in Recently used after you finish a workout with it logged.</p>
             {restrictionFor(customName) && <p className="mt-2 text-xs text-[var(--yellow)]">{restrictionFor(customName)}</p>}
+          </section>}
+          {!searching && blueprint !== undefined && <section className="mb-4">
+            <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Adam Yu · Recommended swaps</p>
+            {preferred.map(item => <SwapRow key={item.name} item={item} selected={chosen === item.name} onSelect={() => setSelected(item.name)} />)}
+            {!blueprint.length && <p className="px-2 py-2 text-xs text-[var(--muted)]">Adam Yu lists no substitute for this movement. Other options are below if you need to swap or skip it.</p>}
+            {blocked.length > 0 && <p className="px-2 py-2 text-xs text-[var(--yellow)]">Blueprint alternatives excluded by current shoulder restrictions: {blocked.join(", ")}.</p>}
           </section>}
           {historyLoading && <p role="status" className="px-2 py-3 text-sm text-[var(--muted)]">Loading your recent exercises…</p>}
           {historyError && <div role="status" className="px-2 py-3 text-sm text-[var(--muted)]">{historyError} <button type="button" className="min-h-11 px-2 font-bold text-[var(--blue)]" onClick={() => setHistoryAttempt(n => n + 1)}>Retry</button></div>}
@@ -446,7 +459,7 @@ export function SwapExerciseSheet({
             </section>
           ) : (
             <>
-              <section className="mb-4">
+              {blueprint === undefined && <section className="mb-4">
                 <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
                   Recommendations
                 </p>
@@ -464,7 +477,7 @@ export function SwapExerciseSheet({
                     />
                   ))
                 )}
-              </section>
+              </section>}
               <section className="mb-4">
                 <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
                   Similar exercises

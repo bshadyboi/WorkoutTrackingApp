@@ -1,4 +1,5 @@
 import { isContraindicated } from "@/lib/contraindicated";
+import { adamYuSwapNames, adamYuSwapSource } from "@/lib/ntModifiedBro";
 
 export type ExerciseCatalogEntry = {
   name: string;
@@ -1782,6 +1783,10 @@ export const EXERCISE_CATALOG: ExerciseCatalogEntry[] = [
 
 /** Map alternate names → catalog entry name (lowercase keys). */
 const ALIASES: Record<string, string> = {
+  "chest-supported machine row (neutral grip)": "Chest-Supported Row",
+  "single-arm lat pulldown (jpg style)": "Single-Arm Lat Pulldown",
+  "cable rope lat pullover": "Cable Rope Pullover",
+  "low-to-mid cable fly": "Cable Chest Fly — Mid",
   "incline db curl": "Incline Dumbbell Curl",
   "incline walk cardio": "Incline Treadmill Walk",
   "stairmaster (level 6)": "Stairmaster",
@@ -2030,6 +2035,7 @@ export function catalogEntry(name: string) {
  * for the movement — it never 404s and needs no upkeep as the library grows.
  */
 export function formVideoUrl(name: string): string {
+  if (/\bJPG Style\b/i.test(name)) return `https://www.youtube.com/results?search_query=${encodeURIComponent("JPG style single arm lat pulldown tutorial")}`;
   const curated = catalogEntry(name)?.youtubeUrl;
   if (curated) return curated;
   const query = `${name.replace(/\s*\/\s*/g, " or ").trim()} exercise form`;
@@ -2038,7 +2044,7 @@ export function formVideoUrl(name: string): string {
 
 /** True when the link is a curated demo rather than a search fallback. */
 export function hasCuratedVideo(name: string): boolean {
-  return Boolean(catalogEntry(name)?.youtubeUrl);
+  return !/\bJPG Style\b/i.test(name) && Boolean(catalogEntry(name)?.youtubeUrl);
 }
 
 export function findAlternatives(name: string) {
@@ -2088,6 +2094,7 @@ export type SwapRecommendation = {
   similar: boolean;
   muscle?: string;
   youtubeUrl?: string;
+  source?: "blueprint" | "program";
 };
 
 export function youtubeThumb(url?: string | null) {
@@ -2104,7 +2111,8 @@ export function youtubeThumb(url?: string | null) {
  */
 export function getSwapRecommendations(
   exerciseName: string,
-  muscleHint?: string
+  muscleHint?: string,
+  dayName = ""
 ): SwapRecommendation[] {
   const entry = catalogEntry(exerciseName);
   const targetMuscle = (muscleHint || entry?.muscle || "").trim();
@@ -2113,10 +2121,11 @@ export function getSwapRecommendations(
 
   const seen = new Set<string>();
   const out: SwapRecommendation[] = [];
+  const preferred = adamYuSwapNames(exerciseName, dayName);
 
   function push(
     name: string,
-    flags: { recommended?: boolean; similar?: boolean }
+    flags: { recommended?: boolean; similar?: boolean; source?: "blueprint" | "program" }
   ) {
     const key = name.trim().toLowerCase();
     if (!key || key === currentKey || seen.has(key)) return;
@@ -2125,7 +2134,7 @@ export function getSwapRecommendations(
     const altEntry = catalogEntry(name);
     // The program may name a lift differently from the catalog ("Stairmaster
     // (Level 6)" → "Stairmaster"); don't offer it a swap to itself.
-    if (entry && altEntry && altEntry.name === entry.name) return;
+    if (!flags.source && entry && altEntry && altEntry.name === entry.name) return;
     seen.add(key);
     out.push({
       name,
@@ -2133,11 +2142,15 @@ export function getSwapRecommendations(
       similar: Boolean(flags.similar),
       muscle: altEntry?.muscle || targetMuscle || undefined,
       youtubeUrl: altEntry?.youtubeUrl,
+      source: flags.source,
     });
   }
 
+  if (preferred !== undefined) {
+    for (const a of preferred) push(a, { recommended: true, source: adamYuSwapSource(exerciseName, a) });
+  }
   for (const a of entry?.alternatives ?? []) {
-    push(a, { recommended: true });
+    push(a, { recommended: preferred === undefined, similar: preferred !== undefined });
   }
 
   if (targetFamily) {

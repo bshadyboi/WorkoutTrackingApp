@@ -1,0 +1,15 @@
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript'),assert=require('node:assert/strict');
+const resolve=Module._resolveFilename;Module._resolveFilename=function(n,...args){return resolve.call(this,n.startsWith('@/')?path.join(process.cwd(),'src',n.slice(2)):n,...args)};
+Module._extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,f);
+const {NT_BRO_WORKOUTS,adamYuSwapNames}=require('../src/lib/ntModifiedBro');
+const {getSwapRecommendations,formVideoUrl}=require('../src/lib/exerciseCatalog');
+const back=NT_BRO_WORKOUTS.find(w=>w.name==='NT Bro · Back');
+assert.deepEqual(back.exercises.map(e=>e.name),['Chest-Supported Machine Row (Neutral Grip)','Lat Pulldown (Wide Grip)','Single-Arm Lat Pulldown (JPG Style)','Cable Rope Lat Pullover']);
+for(const w of NT_BRO_WORKOUTS)for(const e of w.exercises)assert.notEqual(adamYuSwapNames(e.name,w.name),undefined,e.name);
+const row=getSwapRecommendations(back.exercises[0].name,'Back',back.name);
+assert.deepEqual(row.slice(0,3).map(e=>e.name),['Seated Cable Row','Plate Loaded Row','Chest-Supported Machine Row w/ D-Handles']);
+assert.equal(row[2].source,'program');
+assert.equal(getSwapRecommendations('Single-Arm Lat Pulldown (JPG Style)','Lats',back.name).filter(e=>e.recommended).length,0);
+assert.match(formVideoUrl('Single-Arm Lat Pulldown (JPG Style)'),/JPG%20style/);
+assert.equal(NT_BRO_WORKOUTS.flatMap(w=>w.exercises).filter(e=>e.name==='Low-to-Mid Cable Fly').length,2);
+console.log('Adam Yu swaps: all program exercises mapped; priority, technique and no-substitute rules passed.');

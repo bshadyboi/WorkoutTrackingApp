@@ -85,6 +85,7 @@ const PHOTOS: Record<string, string> = {
   "single arm db row": "one-arm-dumbbell-row",
   "one arm db row": "one-arm-dumbbell-row",
   "single arm row machine": "one-arm-dumbbell-row",
+  "low to mid cable fly": "cable-crossover",
   "cable fly": "cable-crossover",
   "cable chest flyes": "cable-crossover",
   "cable fly short of stretch": "cable-crossover",

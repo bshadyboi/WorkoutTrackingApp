@@ -370,6 +370,7 @@ export default function EditWorkoutDayPage() {
             if (!ex) return null;
             return (
               <SwapExerciseSheet
+                dayName={name}
                 currentName={ex.name || "Exercise"}
                 muscle={ex.muscle}
                 onClose={() => setSwapKey(null)}

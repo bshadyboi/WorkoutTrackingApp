@@ -2450,6 +2450,7 @@ export function WorkoutLogger({
 
       {swapEx ? (
         <SwapExerciseSheet
+          dayName={dayName}
           currentName={displayName(swapEx)}
           muscle={swapEx.muscle}
           onClose={() => setSwapForId(null)}

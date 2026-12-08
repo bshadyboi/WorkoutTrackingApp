@@ -7,6 +7,7 @@ import {
   type ProgramId,
 } from "@/lib/programs";
 import { parseSlots, type ScheduleSlots } from "@/lib/schedule";
+import { NT_BRO_RENAMES } from "@/lib/ntModifiedBro";
 
 const FLAG = "fittrack-lib-synced-v18b-derrick-dedupe";
 
@@ -29,7 +30,10 @@ async function upsertTemplateDay(
 
   // Existing days may contain saved substitutions or in-progress drafts.
   // Never replace their exercise IDs or delete their templates when switching.
-  if (dayId) return dayId;
+  if (dayId) {
+    await updateNtBroDayNames(dayId, template.name);
+    return dayId;
+  }
 
   const { data: inserted, error: insertError } = await supabase
     .from("workout_days")
@@ -63,6 +67,37 @@ async function upsertTemplateDay(
     throw new Error(exerciseError.message);
   }
   return dayId;
+}
+
+/** Update only original NT Bro template names, leaving existing swaps and history intact. */
+async function updateNtBroDayNames(dayId: string, dayName: string) {
+  const renames = NT_BRO_RENAMES[dayName];
+  if (!renames) return;
+  const supabase = createClient();
+  for (const [from, to] of Object.entries(renames)) {
+    const changes = from.includes("Mid-Chest Cable Fly") ? { name: to, unilateral: false } : { name: to };
+    const { error } = await supabase.from("workout_exercises").update(changes).eq("workout_day_id", dayId).eq("name", from);
+    if (error) throw new Error(error.message);
+  }
+}
+
+async function syncNtBroNames() {
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return;
+  const key = `ft-nt-bro-blueprint-v2:${auth.user.id}`;
+  if (localStorage.getItem(key) === "1") return;
+  const { data: days, error } = await supabase.from("workout_days").select("id,name")
+    .eq("user_id", auth.user.id).in("name", Object.keys(NT_BRO_RENAMES));
+  if (error) return;
+  try {
+    for (const day of days ?? []) await updateNtBroDayNames(day.id, day.name);
+    localStorage.setItem(key, "1");
+    sessionStorage.removeItem("ft-tab:train");
+    sessionStorage.removeItem("ft-tab:dashboard");
+  } catch (cause) {
+    console.error("Could not update NT Bro template names", cause);
+  }
 }
 
 async function applyWeeklySlots(
@@ -216,6 +251,7 @@ async function updateNTTwoSetPlan() {
 export async function syncWorkoutLibraryOnce() {
   if (typeof window === "undefined") return;
 
+  await syncNtBroNames();
   await updateNTTwoSetPlan();
   // Respect account-selected programs on every device. Never auto-switch to
   // Derrick or rewrite existing exercise templates on first visit.
