@@ -8,7 +8,8 @@ import {
   youtubeThumb,
 } from "@/lib/exerciseCatalog";
 import { exercisePhoto } from "@/lib/exercisePhotos";
-import { clearDraft, loadDraft } from "@/lib/sessionDraft";
+import { clearDraft } from "@/lib/sessionDraft";
+import { verifiedDraft } from "@/lib/verifiedDraft";
 import { splitWarmupBlock } from "@/lib/prehab";
 import {
   IconCalendar,
@@ -140,8 +141,9 @@ export function WorkoutPreview({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   useEffect(() => {
-    const d = loadDraft(dayId);
-    setHasDraft(!!d?.setsByExercise);
+    let cancelled = false;
+    void verifiedDraft(dayId).then(d => { if (!cancelled) setHasDraft(!!d?.setsByExercise); });
+    return () => { cancelled = true; };
   }, [dayId]);
 
   function discardDraft() {

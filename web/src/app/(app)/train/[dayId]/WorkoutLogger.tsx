@@ -12,11 +12,11 @@ import {
 } from "@/components/AddExerciseSheet";
 import {
   clearDraft,
-  loadDraft,
   saveDraft,
   isWarmupExerciseName,
   type DraftSet,
 } from "@/lib/sessionDraft";
+import { verifiedDraft } from "@/lib/verifiedDraft";
 import { formatPrescription, setTargetLabel } from "@/lib/workouts";
 import { getProgram } from "@/lib/programs";
 import { getActiveProgramId } from "@/lib/workoutsClient";
@@ -305,6 +305,9 @@ export function WorkoutLogger({
   const [editNameDraft, setEditNameDraft] = useState("");
   const [draftReady, setDraftReady] = useState(false);
   const [draftBanner, setDraftBanner] = useState(false);
+  // Terminal state must outlive check-in/summary visibility and navigation.
+  const closedDraftRef = useRef(false);
+  const [draftTouched, setDraftTouched] = useState(false);
   const [activeRest, setActiveRest] = useState<{
     exerciseId: string;
     afterSet: number;
@@ -401,7 +404,10 @@ export function WorkoutLogger({
 
   // Resume draft after mount (crash / save & leave)
   useEffect(() => {
-    const draft = loadDraft(dayId, logDate);
+    let cancelled = false;
+    void (async () => {
+    const draft = await verifiedDraft(dayId, logDate);
+    if (cancelled || closedDraftRef.current) return;
     if (draft?.setsByExercise) {
       const overrides = draft.nameOverrides ?? {};
       // An added movement kept in the plan is already in the day's exercises.
@@ -427,8 +433,11 @@ export function WorkoutLogger({
       if (draft.dayName) setSessionDayName(draft.dayName);
       setStartedAt(draft.startedAt);
       setDraftBanner(true);
+      setDraftTouched(true);
     }
     setDraftReady(true);
+    })();
+    return () => { cancelled = true; };
   }, [dayId, logDate, baseSorted]);
 
   useEffect(() => {
@@ -440,10 +449,10 @@ export function WorkoutLogger({
   }, [bestByExercise]);
 
   const hasProgress = useMemo(() => {
-    return Object.values(setsByExercise).some((sets) =>
-      sets.some((s) => s.completed || s.reps !== ""),
-    );
-  }, [setsByExercise]);
+    return draftTouched || Object.values(setsByExercise).some((sets) =>
+      sets.some((s) => s.completed),
+    ) || Object.values(notes).some(n => n.trim()) || Object.keys(nameOverrides).length > 0 || addedExercises.length > 0;
+  }, [setsByExercise, draftTouched, notes, nameOverrides, addedExercises]);
 
   const completedSetCount = useMemo(() => {
     return Object.values(setsByExercise).reduce(
@@ -476,7 +485,7 @@ export function WorkoutLogger({
 
   // Autosave draft when there's real progress (crash recovery)
   useEffect(() => {
-    if (!draftReady || finishSummary || ratingSessionId) return;
+    if (!draftReady || closedDraftRef.current || finishSummary || ratingSessionId) return;
     if (!hasProgress) return;
     const saved = saveDraft(
       {
@@ -647,6 +656,8 @@ export function WorkoutLogger({
   }
 
   function saveAndLeave() {
+    if (closedDraftRef.current) { router.push(`/train/${dayId}`); return; }
+    if (!hasProgress) { discardAndLeave(); return; }
     const saved = saveDraft(
       {
         dayId,
@@ -672,6 +683,7 @@ export function WorkoutLogger({
   }
 
   function discardAndLeave() {
+    closedDraftRef.current = true;
     clearDraft(dayId, logDate);
     setShowLeaveConfirm(false);
     router.push(`/train/${dayId}`);
@@ -680,7 +692,7 @@ export function WorkoutLogger({
   // Warn on tab close / refresh while in session
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (finishSummary || ratingSessionId || (!hasProgress && elapsed < 15)) return;
+      if (closedDraftRef.current || finishSummary || ratingSessionId || (!hasProgress && elapsed < 15)) return;
       e.preventDefault();
       e.returnValue = "";
     };
@@ -704,6 +716,7 @@ export function WorkoutLogger({
     setIndex: number,
     patch: Partial<DraftSet>,
   ) {
+    setDraftTouched(true);
     setSetsByExercise((prev) => {
       const list = [...(prev[exerciseId] ?? [])];
       list[setIndex] = { ...list[setIndex], ...patch };
@@ -1140,7 +1153,9 @@ export function WorkoutLogger({
       setError("Could not save offline on this device. Keep this screen open and reconnect to finish.");
       return;
     }
+    closedDraftRef.current = true;
     clearDraft(dayId, logDate);
+    setDraftBanner(false);
     clearActiveRest();
     sessionStorage.removeItem("ft-tab:train");
     sessionStorage.removeItem("ft-tab:dashboard");
@@ -1287,7 +1302,9 @@ export function WorkoutLogger({
         },
       };
 
+      closedDraftRef.current = true;
       clearDraft(dayId, logDate);
+      setDraftBanner(false);
       clearActiveRest();
       // Anything typed in by hand this session is now a movement the swap list
       // should offer next time.
@@ -1330,6 +1347,8 @@ export function WorkoutLogger({
         .eq("id", ratingSessionId);
     }
     const id = ratingSessionId;
+    closedDraftRef.current = true;
+    clearDraft(dayId, logDate);
     pendingFinishRef.current = null;
     setRatingSessionId(null);
     setRatingSaving(false);
@@ -1357,7 +1376,9 @@ export function WorkoutLogger({
       return;
     }
 
+    closedDraftRef.current = false;
     if (snap) {
+      setDraftTouched(true);
       setSetsByExercise(snap.setsByExercise);
       setNotes(snap.notes);
       setNameOverrides(snap.nameOverrides);
@@ -1385,6 +1406,8 @@ export function WorkoutLogger({
   function skipRating() {
     if (!ratingSessionId || ratingSaving) return;
     const id = ratingSessionId;
+    closedDraftRef.current = true;
+    clearDraft(dayId, logDate);
     pendingFinishRef.current = null;
     setRatingSessionId(null);
     router.push(`/train/history/${id}?fresh=1`);
@@ -1418,6 +1441,8 @@ export function WorkoutLogger({
 
   const editEx = editForId ? sorted.find((e) => e.id === editForId) : null;
   const swapEx = swapForId ? sorted.find((e) => e.id === swapForId) : null;
+
+  if (!draftReady) return <p role="status" className="p-5 text-sm text-[var(--muted)]">Checking saved workout…</p>;
 
   return (
     <div className="blueprint-session min-h-dvh pb-28">

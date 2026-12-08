@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { parseSlots, parseOverrides } from "@/lib/schedule";
 import { resolveWeekdayWorkout } from "@/lib/weekdaySchedule";
-import { loadDraft } from "@/lib/sessionDraft";
+import { verifiedDraft } from "@/lib/verifiedDraft";
 import { workoutPhoto } from "@/lib/workoutPhotos";
 
 type Day = { id: string; name: string; subtitle: string };
@@ -28,7 +28,8 @@ export default function StartTrainingPage() {
         if (days.error || schedule.error) throw new Error("Couldn't load your plan. Reload to try again.");
         if (cancelled) return;
         const list = (days.data ?? []) as Day[];
-        const drafts = list.map(d => ({ day:d, draft:loadDraft(d.id) })).filter(x => x.draft).sort((a,b) => (b.draft?.startedAt ?? 0) - (a.draft?.startedAt ?? 0));
+        const drafts = (await Promise.all(list.map(async d => ({ day:d, draft:await verifiedDraft(d.id) })))).filter(x => x.draft).sort((a,b) => (b.draft?.startedAt ?? 0) - (a.draft?.startedAt ?? 0));
+        if (cancelled) return;
         if (drafts.length) { setDay(drafts[0].day); setResume(true); }
         else { const today = resolveWeekdayWorkout({ days:list, slots:parseSlots(schedule.data?.day_ids), overrides:parseOverrides(schedule.data?.date_overrides) }); setDay(today.scheduled); }
       } catch (e) { if (!cancelled) setError(e instanceof Error ? e.message : "Couldn't load training."); }

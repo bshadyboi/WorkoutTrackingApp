@@ -80,5 +80,5 @@ export function saveDraft(draft: SessionDraft, logDate?: string): boolean {
 
 export function clearDraft(dayId: string, logDate?: string) {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(key(dayId, logDate));
+  try { localStorage.removeItem(key(dayId, logDate)); } catch { /* Storage unavailable; keep workout usable. */ }
 }
