@@ -510,16 +510,6 @@ a {
     padding-bottom: 8px !important;
     padding-left: 14px !important;
   }
-  .session-header button {
-    min-height: 36px;
-    height: 36px;
-  }
-  .session-header .font-mono.text-\[22px\] {
-    font-size: 18px;
-  }
-  .session-header > div:last-child {
-    margin-top: 6px;
-  }
   .session-body {
     padding-right: 12px !important;
     padding-left: 12px !important;
@@ -1187,7 +1177,6 @@ a {
 .strength-detail select { min-height: 46px; font-weight: 600; }
 .progress-more { border-top: 1px solid var(--border); }
 .blueprint-session .session-header { background: rgba(16,20,29,.96); }
-.blueprint-session .session-header .font-mono { font-family: inherit; font-size: 30px; margin-top: 6px; }
 .blueprint-session .logger-card { background: var(--card); border-radius: 16px; }
 .blueprint-session .logger-footer { border-color: var(--border); background: var(--surface); }
 .blueprint-session .logger-footer .text-3xl { color: var(--text); }
@@ -1199,8 +1188,6 @@ a {
   .logger-card-header .exercise-image { width: 92px; height: 92px; object-fit: cover; border-radius: 8px; }
   .logger-card-header .exercise-actions { justify-content: flex-start; padding-left: 102px; }
   .blueprint-session .session-header button { border-radius: 8px; }
-  .blueprint-session .session-header > div:first-child > div { max-width: calc(100% - 140px); }
-  .blueprint-session .session-header .font-mono { font-size: 28px; }
   .home-overview-grid { gap: 14px; }
   .coach-comparison strong { font-size: 13px; }
   input, select, textarea { font-size: 16px; }
@@ -1337,3 +1324,22 @@ a {
 
 /* Local system font stacks keep builds independent of Google Fonts. */
 :root { --font-body: Barlow, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+
+/* Compact logger header: full-width rows; no program label can enlarge the sticky header. */
+.blueprint-session .session-overview { width: 100%; min-width: 0; padding: 10px 12px; }
+.session-title-row { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; width: 100%; }
+.session-title-copy { min-width: 0; text-align: left; }
+.session-day-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.25; font-weight: 800; }
+.session-title-copy .session-program-badge { display: block; width: fit-content; max-width: 100%; min-height: 0; margin-top: 3px; padding: 2px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 1.35; }
+.blueprint-session .session-header .session-close { width: 44px; height: 44px; min-height: 44px; }
+.blueprint-session .session-header .session-finish { height: 44px; min-height: 44px; padding-inline: 12px; white-space: nowrap; }
+.session-timing-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.session-elapsed { flex: none; font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.session-estimate { min-width: 0; font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; }
+.session-progress-row { margin-top: 8px; width: 100%; min-width: 0; }
+.session-progress-row .progress-track { min-width: 0; }
+@media (max-width: 639px) {
+  .blueprint-session .session-header { padding-inline: 10px !important; }
+  .blueprint-session .session-overview { padding: 8px 10px; }
+  .session-title-row { gap: 8px; }
+}

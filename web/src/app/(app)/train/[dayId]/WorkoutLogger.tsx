@@ -1425,41 +1425,39 @@ export function WorkoutLogger({
         {saving ? "Saving workout…" : finishSummary === "saved" || ratingSessionId ? "Saved to your account" : finishSummary === "queued" ? "Saved on this device · Waiting to sync" : draftSaved === false ? "Not saved on this device — keep this screen open" : draftSaved ? "Draft saved on this device · Uploads when you finish" : "Ready to log"}
       </p>
       <div
-        className="session-header sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--surface)] px-5 pb-3"
-        style={{ paddingTop: "max(14px, env(safe-area-inset-top, 0px))" }}
+        className="session-header sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--surface)] px-5 pb-2"
+        style={{ paddingTop: "max(8px, env(safe-area-inset-top, 0px))" }}
       >
         <div className="session-overview">
-          <div className="flex items-center justify-between gap-3">
+          <div className="session-title-row">
             <button
               type="button"
               onClick={requestLeave}
-              className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-[var(--card-2)] text-[var(--muted)]"
+              className="session-close flex items-center justify-center rounded-xl bg-[var(--card-2)] text-[var(--muted)]"
               aria-label="Close"
             >
               <IconX size={18} />
             </button>
-            <div className="min-w-0 flex-1 text-center">
-              <span className="session-program-badge">
-                {programLabel || "Training plan"}
+            <div className="session-title-copy">
+              <p className="session-day-title" title={sessionDayName}>{sessionDayName.replace(/^NT Bro · /, "")}</p>
+              <span className="session-program-badge" title={programLabel || "Training plan"}>
+                {programLabel.startsWith("NT Modified Bro Split") ? "NT Modified Bro Split" : programLabel || "Training plan"}
               </span>
-              <p className="mt-1 truncate text-sm font-bold">{sessionDayName}</p>
-              <p className="font-mono text-[22px] font-extrabold leading-tight tabular-nums tracking-tight">
-                {timerText}
-              </p>
-              <p className="text-[11px] font-semibold text-[var(--muted)]">
-                Estimated · {estimateLeft}
-              </p>
             </div>
             <button
               type="button"
               onClick={requestFinish}
               disabled={saving}
-              className="flex h-[42px] items-center rounded-xl bg-[var(--accent)] px-4 text-[14.5px] font-extrabold text-[var(--on-accent)]"
+              className="session-finish flex items-center justify-center rounded-xl bg-[var(--accent)] text-[14.5px] font-extrabold text-[var(--on-accent)]"
             >
               {saving ? "…" : "Finish"}
             </button>
           </div>
-          <div className="mt-3 flex items-center gap-2.5">
+          <div className="session-timing-row">
+            <p className="session-elapsed" aria-label="Elapsed workout time">{timerText}</p>
+            <p className="session-estimate">Estimated · {estimateLeft}</p>
+          </div>
+          <div className="session-progress-row flex items-center gap-2.5">
             <div
               className="progress-track h-2 flex-1"
               role="progressbar"
