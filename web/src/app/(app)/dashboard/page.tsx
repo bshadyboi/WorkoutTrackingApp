@@ -18,7 +18,8 @@ import {
   IconPlay,
 } from "@/components/icons";
 import { workoutPhoto } from "@/lib/workoutPhotos";
-import type { SessionDraft } from "@/lib/sessionDraft";
+import { clearDraft, loadDraft } from "@/lib/sessionDraft";
+import { latestVerifiedDraft, type ResumeDraft } from "@/lib/verifiedDraft";
 
 type DashCache = {
   name: string;
@@ -48,8 +49,6 @@ type DashCache = {
   targets: MacroTargets;
 };
 
-type ResumeDraft = SessionDraft & { logDate?: string };
-
 export default function DashboardPage() {
   const [data, setData] = useState<DashCache | null>(null);
   const [refreshing, setRefreshing] = useState(true);
@@ -61,25 +60,15 @@ export default function DashboardPage() {
   } | null>(null);
   const [quickSaving, setQuickSaving] = useState(false);
 
-  useEffect(() => {
-    let latest: ResumeDraft | null = null;
-    for (let i = 0; i < localStorage.length; i++) {
-      const storageKey = localStorage.key(i);
-      if (!storageKey?.startsWith("fittrack-draft-")) continue;
-      try {
-        const draft = JSON.parse(
-          localStorage.getItem(storageKey) ?? "",
-        ) as SessionDraft;
-        if (!draft?.dayId || !draft?.savedAt) continue;
-        const dateMatch = storageKey.match(/-(\d{4}-\d{2}-\d{2})$/);
-        const candidate = { ...draft, logDate: dateMatch?.[1] };
-        if (!latest || candidate.savedAt > latest.savedAt) latest = candidate;
-      } catch {
-        /* ignore stale drafts */
-      }
+  function dismissResumeDraft() {
+    if (!resumeDraft || !window.confirm("Discard this local workout draft? Your completed workouts and logged sets will stay in your history.")) return;
+    const current = loadDraft(resumeDraft.dayId, resumeDraft.logDate);
+    if (current && current.startedAt === resumeDraft.startedAt && current.savedAt === resumeDraft.savedAt) {
+      clearDraft(resumeDraft.dayId, resumeDraft.logDate);
+      setResumeDraft(null);
     }
-    setResumeDraft(latest);
-  }, []);
+    // A new draft from another tab should never be discarded by this action.
+  }
 
   function openQuickLog(metric: "weight" | "steps" | "water") {
     if (!data) return;
@@ -141,6 +130,19 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let ownedDayIds: string[] | null = null;
+    let resumeRequest = 0;
+    const refreshResume = async () => {
+      if (!ownedDayIds) return;
+      const request = ++resumeRequest;
+      const latest = await latestVerifiedDraft(ownedDayIds);
+      if (!cancelled && request === resumeRequest) setResumeDraft(latest);
+    };
+    const onStorage = (event: StorageEvent) => { if (!event.key || event.key.startsWith("fittrack-draft-")) void refreshResume(); };
+    const onFocus = () => { void refreshResume(); };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("pageshow", onFocus);
+    window.addEventListener("storage", onStorage);
     const cached = readTabCache<DashCache>("dashboard");
     if (cached) setData(cached);
 
@@ -365,9 +367,16 @@ export default function DashboardPage() {
       writeTabCache("dashboard", next);
       setData(next);
       setRefreshing(false);
+      if (days) {
+        ownedDayIds = days.map(d => d.id);
+        await refreshResume();
+      }
     })();
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pageshow", onFocus);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 
@@ -406,6 +415,7 @@ export default function DashboardPage() {
       </div>
 
       {resumeDraft ? (
+        <div>
         <Link
           href={`/train/${resumeDraft.dayId}/session${resumeDraft.logDate ? `?date=${resumeDraft.logDate}` : ""}`}
           className="home-resume-card"
@@ -419,6 +429,8 @@ export default function DashboardPage() {
           </span>
           <IconChevronRight size={18} />
         </Link>
+        <button type="button" onClick={dismissResumeDraft} className="mt-1 min-h-[44px] w-full text-right text-xs font-semibold text-[var(--muted)]">Discard unfinished draft</button>
+        </div>
       ) : null}
 
       {data.libraryDay ? (
