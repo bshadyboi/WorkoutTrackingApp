@@ -175,7 +175,7 @@ export function SwapExerciseSheet({
     return mine
       .filter((m) => m.name.toLowerCase() !== current)
       .filter((m) => (q ? m.name.toLowerCase().includes(q) : true));
-  }, [mine, currentName, query, searching]);
+  }, [mine, currentName, query]);
   const recommendations = library.filter((s) => s.recommended);
   const blueprint = adamYuSwapNames(currentName, dayName);
   const preferred = recommendations.filter(s => s.source);

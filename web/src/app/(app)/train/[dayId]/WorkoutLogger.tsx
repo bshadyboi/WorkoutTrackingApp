@@ -76,6 +76,7 @@ import {
   type BarLb,
 } from "@/lib/barPrefs";
 import { WorkoutFinishSummary } from "@/components/WorkoutFinishSummary";
+import { FloatingRestBar } from "@/components/FloatingRestBar";
 import { summarizeLift } from "@/lib/workoutFinish";
 import type { BestSet } from "@/lib/wins";
 import type { ParsedNote } from "@/lib/sessionNotes";
@@ -2396,6 +2397,22 @@ export function WorkoutLogger({
       </div>
 
       {error ? <p className="px-4 pt-3 text-sm text-red-400">{error}</p> : null}
+
+      {activeRest && activeRestLeft > 0 ? (
+        <FloatingRestBar
+          label={(() => {
+            const ex = sorted.find((x) => x.id === activeRest.exerciseId);
+            return ex ? `${displayName(ex)} · Set ${activeRest.afterSet + 1}` : "Next set";
+          })()}
+          secondsLeft={activeRestLeft}
+          totalSeconds={(() => {
+            const ex = sorted.find((x) => x.id === activeRest.exerciseId);
+            return restByExercise[activeRest.exerciseId] ?? (ex ? defaultRestSeconds(ex, activeRest.afterSet) : 120);
+          })()}
+          onAdjust={(delta) => bumpRest(activeRest.exerciseId, delta)}
+          onSkip={clearActiveRest}
+        />
+      ) : null}
 
       {swapNotice ? (
         <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto max-w-sm rounded-md border border-[var(--green)]/40 bg-[var(--card)] px-4 py-3 text-center text-sm font-bold text-[var(--green)] shadow-xl">

@@ -36,7 +36,8 @@ export default function TrainPage() {
     if (cached) setData(cached);
 
     void (async () => {
-      await syncWorkoutLibraryOnce();
+      // Do not block initial Supabase render on library sync.
+      void syncWorkoutLibraryOnce();
 
       const supabase = createClient();
       const {

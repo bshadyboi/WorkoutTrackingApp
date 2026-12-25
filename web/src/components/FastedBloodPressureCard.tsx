@@ -254,7 +254,6 @@ export function FastedBloodPressureCard({
 
   useEffect(() => {
     void loadWeekSummary();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
 
   useEffect(() => {

@@ -75,7 +75,6 @@ export function ProgramHome({
   onOpenProgress: () => void;
 }) {
   const router = useRouter();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const today = useMemo(() => new Date(), []);
   const todayProg = isElevate ? elevateProgramDay(today.getDay()) : today.getDay() + 1;
   const [selected, setSelected] = useState(todayProg);

@@ -1213,8 +1213,8 @@ a {
 .desktop-sidebar { background: var(--surface); }
 .sidebar-link.active { background: var(--blue-dim); }
 .workout-library > a::before { background: linear-gradient(90deg,rgba(11,14,20,.88),rgba(11,14,20,.08)),linear-gradient(0deg,rgba(11,14,20,.54),transparent); }
-.workout-hero::before { background: linear-gradient(180deg,rgba(9,12,18,.82),rgba(9,12,18,.42) 48%,rgba(9,12,18,.94)); }
-.home-workout-hero::after { background: linear-gradient(0deg,var(--card) 42%,rgba(18,24,36,.88) 62%,rgba(18,24,36,.28) 92%); }
+.workout-hero::before { background: linear-gradient(180deg,rgba(9,12,18,.88),rgba(9,12,18,.52) 48%,rgba(9,12,18,.96)); }
+.home-workout-hero::after { background: linear-gradient(0deg,var(--card) 44%,rgba(18,24,36,.92) 66%,rgba(18,24,36,.42) 96%); }
 .home-workout-hero { border-color: var(--border-solid); }
 .target-settings { background: var(--blue-dim); border: 1px solid rgba(59,130,246,.36); border-radius: 16px; padding: 12px; }
 .set-target-detail { margin: 10px 0 6px; border-radius: 8px; background: var(--blue-dim); padding: 10px; font-size: 12px; }

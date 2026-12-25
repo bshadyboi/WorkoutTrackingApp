@@ -55,11 +55,22 @@ export function RestTimerHost() {
   }, []);
 
   useEffect(() => {
+    let intervalId: number | null = null;
+    const stopLoop = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+    const ensureLoop = () => {
+      if (intervalId === null) intervalId = window.setInterval(tick, 250);
+    };
     const tick = () => {
       const persisted = loadPersistedRest();
       if (!persisted) {
         setRest(null);
         setLeft(0);
+        stopLoop();
         return;
       }
 
@@ -68,6 +79,7 @@ export function RestTimerHost() {
       setLeft(sec);
 
       if (sec <= 0) {
+        stopLoop();
         if (shouldFireRestAlert(persisted.endsAt)) {
           setDoneFlash(persisted.label || "Next set");
           cancelRestAlert();
@@ -78,20 +90,23 @@ export function RestTimerHost() {
           cancelRestAlert();
           setRest(null);
         }
+      } else {
+        ensureLoop();
       }
     };
 
     tick();
-    const id = window.setInterval(tick, 250);
-    const onVis = () => {
+    const onWake = () => {
       if (document.visibilityState === "visible") tick();
     };
-    document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("focus", onVis);
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("focus", onWake);
+    window.addEventListener("storage", tick);
     return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("focus", onVis);
+      stopLoop();
+      document.removeEventListener("visibilitychange", onWake);
+      window.removeEventListener("focus", onWake);
+      window.removeEventListener("storage", tick);
     };
   }, []);
 

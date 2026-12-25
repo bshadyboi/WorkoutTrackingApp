@@ -244,7 +244,7 @@ export function WorkoutPreview({
         </div>
       </div>
 
-      <div className="px-4 pb-28 pt-4">
+      <div className="px-4 pb-44 pt-4">
         {muscles.length ? (
           <div className="mb-4 flex flex-wrap gap-1.5">
             {muscles.map((m) => (
