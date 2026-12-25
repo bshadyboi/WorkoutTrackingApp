@@ -53,7 +53,26 @@ function Sparkline({ points }: { points: { weight: number }[] }) {
   );
 }
 
-export function LiftProgressCard({ expanded = false }: { expanded?: boolean }) {
+type PrefetchedSession = {
+  started_at: string;
+  set_logs:
+    | {
+        exercise_name: string;
+        weight: number;
+        reps: number;
+        is_completed: boolean;
+        is_warmup?: boolean;
+      }[]
+    | null;
+};
+
+export function LiftProgressCard({
+  expanded = false,
+  prefetchedSessions,
+}: {
+  expanded?: boolean;
+  prefetchedSessions?: PrefetchedSession[] | null;
+}) {
   const [series, setSeries] = useState<LiftSeries[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [metric, setMetric] = useState<"e1rm" | "weight" | "volume">("e1rm");
@@ -62,6 +81,18 @@ export function LiftProgressCard({ expanded = false }: { expanded?: boolean }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (prefetchedSessions !== undefined) {
+      if (prefetchedSessions === null) {
+        setLoading(true);
+        return;
+      }
+      const built = buildLiftSeries(prefetchedSessions, expanded ? 1000 : 8);
+      setSeries(built);
+      setSelected((prev) => prev ?? built[0]?.name ?? null);
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
     void (async () => {
       const supabase = createClient();
@@ -94,7 +125,7 @@ export function LiftProgressCard({ expanded = false }: { expanded?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [expanded]);
+  }, [expanded, prefetchedSessions]);
 
   if (loading) {
     return <div className="h-36 animate-pulse rounded-md bg-[var(--card-2)]" />;
