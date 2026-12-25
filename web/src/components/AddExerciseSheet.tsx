@@ -127,7 +127,7 @@ export function AddExerciseSheet({
                       type="button"
                       aria-pressed={picked.muscle === m}
                       onClick={() => setPicked({ ...picked, muscle: m })}
-                      className={`rounded-[4px] px-2.5 py-1.5 text-[12px] font-bold ${
+                      className={`rounded-lg px-2.5 py-1.5 text-[12px] font-bold ${
                         picked.muscle === m
                           ? "bg-[var(--blue)] text-[var(--on-blue)]"
                           : "bg-[var(--raised)] text-[var(--muted)]"
@@ -194,7 +194,7 @@ export function AddExerciseSheet({
               className="flex w-full items-center gap-3 rounded-md bg-[var(--surface)] px-3 py-2.5 text-left"
             >
               <span
-                className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[4px] border-2 text-[13px] font-extrabold ${
+                className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-lg border-2 text-[13px] font-extrabold ${
                   keep ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--on-blue)]" : "border-[var(--dim)]"
                 }`}
               >

@@ -98,12 +98,14 @@ export function TrainTabs({
   const sessionBriefs = sessionBriefsFromHistory(history);
 
   const [programLabel, setProgramLabel] = useState("");
+  const [programDayNames, setProgramDayNames] = useState<string[]>([]);
   const [isDerrick, setIsDerrick] = useState(false);
   useEffect(() => {
     void (async () => {
       const id = await getActiveProgramId();
       const p = getProgram(id);
       setProgramLabel(p.name);
+      setProgramDayNames(p.dayNames);
       setIsDerrick(p.id === "derrick-recomp");
     })();
   }, []);
@@ -223,10 +225,10 @@ export function TrainTabs({
           <button
             key={key}
             type="button"
-            className={`h-9 flex-1 rounded-md text-[14px] ${
+            className={`h-9 flex-1 rounded-lg text-[13.5px] transition-colors ${
               tab === key
-                ? "bg-[var(--raised)] font-bold text-[var(--text)]"
-                : "font-semibold text-[var(--muted)]"
+                ? "bg-[var(--blue-dim)] font-bold text-[#93c5fd] shadow-[inset_0_0_0_1px_var(--blue-line)]"
+                : "font-semibold text-[var(--muted)] hover:text-[var(--text)]"
             }`}
             role="tab"
             aria-selected={tab === key}
@@ -244,6 +246,8 @@ export function TrainTabs({
           todayIsRest={liveTodayIsRest}
           todayDone={liveTodayDone}
           days={days}
+          programDayNames={programDayNames}
+          scheduleSlots={scheduleSlots}
           history={history}
           overrides={overrides}
           onOverridesChange={setOverrides}
@@ -303,6 +307,8 @@ function WorkoutsTab({
   todayIsRest,
   todayDone,
   days,
+  programDayNames,
+  scheduleSlots,
   history,
   overrides,
   onOverridesChange,
@@ -314,6 +320,8 @@ function WorkoutsTab({
   todayIsRest: boolean;
   todayDone: boolean;
   days: Day[];
+  programDayNames: string[];
+  scheduleSlots: ScheduleSlots;
   history: Hist[];
   overrides: DateOverrides;
   onOverridesChange: (o: DateOverrides) => void;
@@ -541,8 +549,29 @@ function WorkoutsTab({
             Edit
           </Link>
         </div>
-        <div className="workout-library">
-          {days.map((d) => {
+        {(() => {
+          const scheduledIds = new Set(scheduleSlots.filter(Boolean) as string[]);
+          const orderMap = new Map(
+            programDayNames.map((n, idx) => [n.trim().toLowerCase(), idx]),
+          );
+          const matchesProgram = days.filter(
+            (d) =>
+              orderMap.has(d.name.trim().toLowerCase()) ||
+              scheduledIds.has(d.id),
+          );
+          const primaryDays = matchesProgram.length
+            ? [...matchesProgram].sort((a, b) => {
+                const ia = orderMap.get(a.name.trim().toLowerCase()) ?? 999;
+                const ib = orderMap.get(b.name.trim().toLowerCase()) ?? 999;
+                return ia - ib;
+              })
+            : days;
+          const primaryIds = new Set(primaryDays.map((d) => d.id));
+          const otherDays = matchesProgram.length
+            ? days.filter((d) => !primaryIds.has(d.id))
+            : [];
+
+          const renderRow = (d: Day) => {
             const head = d.name.split("·")[0]?.trim() ?? d.name;
             const tail = d.name.split("·").slice(1).join("·").trim();
             const isToday = todayDay?.id === d.id;
@@ -574,7 +603,7 @@ function WorkoutsTab({
                   </p>
                 </div>
                 {isToday ? (
-                  <span className="workout-badge shrink-0 rounded-[4px] bg-[var(--blue)]/15 px-2 py-0.5 text-[10.5px] font-bold text-[var(--blue)]">
+                  <span className="workout-badge shrink-0 rounded-lg bg-[var(--blue)]/15 px-2 py-0.5 text-[10.5px] font-bold text-[var(--blue)]">
                     Today
                   </span>
                 ) : null}
@@ -583,8 +612,24 @@ function WorkoutsTab({
                 </span>
               </Link>
             );
-          })}
-        </div>
+          };
+
+          return (
+            <>
+              <div className="workout-library">{primaryDays.map(renderRow)}</div>
+              {otherDays.length > 0 ? (
+                <details className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)]">
+                  <summary className="cursor-pointer px-4 py-3 text-[13px] font-semibold text-[var(--muted)]">
+                    Other saved workouts ({otherDays.length})
+                  </summary>
+                  <div className="workout-library px-2 pb-2">
+                    {otherDays.map(renderRow)}
+                  </div>
+                </details>
+              ) : null}
+            </>
+          );
+        })()}
         <Link
           href="/train/manage"
           className="btn-secondary flex min-h-[44px] w-full items-center justify-center text-sm"
@@ -866,7 +911,7 @@ function CalendarTab({
         </button>
       </div>
       <p className="text-xs text-[var(--muted)]">
-        PPL weekly schedule · tap a day to assign a makeup ·{" "}
+        Weekly schedule · tap a day to assign a makeup ·{" "}
         <Link href="/train/schedule" className="font-bold text-[var(--blue)]">
           how it works
         </Link>
@@ -1358,7 +1403,7 @@ export function ProgressionTab({ history }: { history: Hist[] }) {
           </div>
           <div className="card space-y-2 p-3.5">
             {painRepeats.length ? (
-              <p className="rounded-[4px] bg-[var(--yellow)]/10 px-2.5 py-2 text-[12px] leading-snug text-[var(--yellow)]">
+              <p className="rounded-lg bg-[var(--yellow)]/10 px-2.5 py-2 text-[12px] leading-snug text-[var(--yellow)]">
                 <span className="font-bold">{painRepeats.join(", ")}</span> has
                 come up more than once. Hold the weight where it is, and mention
                 it at your next PT session.

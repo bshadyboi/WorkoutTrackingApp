@@ -833,7 +833,7 @@ export default function NutritionPage() {
                                             [key]: alt.id,
                                           }))
                                         }
-                                        className={`rounded-[4px] px-2 py-1 text-[11px] font-bold ${
+                                        className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
                                           on
                                             ? "bg-[var(--blue)] text-[var(--on-blue)]"
                                             : "bg-[var(--raised)] text-[var(--muted)]"
@@ -1057,7 +1057,7 @@ export default function NutritionPage() {
                                 onClick={() =>
                                   removeItems([g.ids[g.ids.length - 1]])
                                 }
-                                className="flex h-10 w-8 shrink-0 items-center justify-center rounded-[4px] text-[15px] font-bold text-[var(--muted)] active:text-[var(--text)]"
+                                className="flex h-10 w-8 shrink-0 items-center justify-center rounded-lg text-[15px] font-bold text-[var(--muted)] active:text-[var(--text)]"
                               >
                                 −
                               </button>
@@ -1075,7 +1075,7 @@ export default function NutritionPage() {
                                     `Added ${it.name} to ${slot}`,
                                   )
                                 }
-                                className="flex h-10 w-8 shrink-0 items-center justify-center rounded-[4px] text-[15px] font-bold text-[var(--blue)] active:text-[var(--text)]"
+                                className="flex h-10 w-8 shrink-0 items-center justify-center rounded-lg text-[15px] font-bold text-[var(--blue)] active:text-[var(--text)]"
                               >
                                 +
                               </button>
@@ -1087,7 +1087,7 @@ export default function NutritionPage() {
                                     : `Remove ${it.name}`
                                 }
                                 onClick={() => removeItems(g.ids)}
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] text-[var(--muted)] active:text-[var(--text)]"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] active:text-[var(--text)]"
                               >
                                 <IconX size={15} />
                               </button>

@@ -55,14 +55,14 @@ function Nav({ pathname }: { pathname: string }) {
 
   return (
     <nav
-      className="mobile-nav pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
+      className="mobile-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden"
       style={{
-        paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))",
+        paddingBottom: "max(10px, env(safe-area-inset-bottom, 0px))",
       }}
       aria-label="Primary"
     >
       <div
-        className="pointer-events-auto mx-auto flex max-w-lg items-stretch gap-0.5 rounded-md border border-[var(--border-solid)] bg-[var(--surface)] px-1 py-1"
+        className="mx-auto flex max-w-lg items-stretch gap-1 px-2.5 pt-2"
         style={{ touchAction: "manipulation" }}
       >
         {links.map((l) => {
@@ -73,22 +73,19 @@ function Nav({ pathname }: { pathname: string }) {
               type="button"
               onClick={() => go(l.href)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors active:bg-[var(--raised)] ${
+              className={`relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors active:bg-[var(--raised)] ${
                 active
-                  ? "bg-[var(--blue-dim)] text-[var(--blue)]"
-                  : "text-[var(--muted)] hover:bg-[var(--raised)]"
+                  ? "bg-[var(--blue-dim)] text-[#93c5fd] shadow-[inset_0_0_0_1px_var(--blue-line)]"
+                  : "text-[var(--dim)] hover:text-[var(--muted)]"
               }`}
               style={{ WebkitTapHighlightColor: "transparent" }}
             >
               <span className="pointer-events-none" aria-hidden>
-                <l.Icon size={22} strokeWidth={active ? 2.2 : 2} />
+                <l.Icon size={20} strokeWidth={active ? 2.2 : 1.9} />
               </span>
-              <span className="pointer-events-none font-mono text-[10px] font-medium uppercase leading-none tracking-[0.14em]">
+              <span className="pointer-events-none font-mono text-[9.5px] font-medium uppercase leading-none tracking-[0.1em]">
                 {l.label}
               </span>
-              {active ? (
-                <span className="absolute bottom-0.5 h-[2px] w-7 bg-[var(--blue)]" />
-              ) : null}
             </button>
           );
         })}
@@ -149,7 +146,7 @@ export function AppChrome({
       </aside>
       {!isSession && !isDayPreview ? (
         <header
-          className="app-header sticky top-0 z-20 border-b border-[var(--border-solid)] bg-[var(--bg)]/95 px-4 py-2.5 backdrop-blur-sm"
+          className="app-header sticky top-0 z-20 border-b border-[var(--border-solid)] bg-[var(--bg)]/95 px-4 py-2.5 backdrop-blur-sm lg:hidden"
           style={{ paddingTop: "max(12px, env(safe-area-inset-top, 0px))" }}
         >
           <Link href="/dashboard" className="blueprint-brand" aria-label="FitTrack home">

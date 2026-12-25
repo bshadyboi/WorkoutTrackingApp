@@ -129,7 +129,7 @@ export function MorningCheckinCard({
                 type="button"
                 disabled={saving}
                 onClick={() => void pick(tag.key, n)}
-                className={`rounded-[4px] py-2 text-xs font-bold transition-colors ${
+                className={`rounded-lg py-2 text-xs font-bold transition-colors ${
                   values[tag.key] === n
                     ? "bg-[var(--blue)] text-[var(--on-blue)]"
                     : "bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)]"

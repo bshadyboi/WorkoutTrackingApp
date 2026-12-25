@@ -413,7 +413,7 @@ export function SwapExerciseSheet({
                         {verdict.tone === "avoid" ? null : (
                           <button
                             type="button"
-                            className="mt-2 w-full rounded-[4px] bg-[var(--raised)] py-2 text-[12.5px] font-bold text-[var(--text)]"
+                            className="mt-2 w-full rounded-lg bg-[var(--raised)] py-2 text-[12.5px] font-bold text-[var(--text)]"
                             onClick={() => setSelected(g.name)}
                           >
                             Select replacement

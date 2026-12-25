@@ -139,19 +139,34 @@ export function RestTimerHost() {
 
       {rest && left > 0 && !onSession ? (
         <div
-          className="fixed inset-x-3 z-[60] rounded-md border border-[var(--border)] bg-[var(--card)]/95 px-3 py-2 backdrop-blur"
+          className="rest-dock-float fixed inset-x-3 z-[60] mx-auto max-w-lg px-3.5 py-2.5 backdrop-blur-md"
           style={{
-            bottom: "calc(88px + env(safe-area-inset-bottom, 0px))",
+            bottom: "calc(82px + env(safe-area-inset-bottom, 0px))",
           }}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase text-[var(--muted)]">Rest</p>
-              <p className="truncate text-xs text-[var(--text)]">{rest.label}</p>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#60a5fa]">
+                  Rest timer
+                </p>
+                <p className="font-mono text-[15px] font-bold tabular-nums text-[var(--text)]">
+                  {formatClock(left)}
+                </p>
+              </div>
+              <p className="truncate text-[11px] text-[var(--muted)]">{rest.label}</p>
             </div>
-            <p className="font-mono text-lg font-bold tabular-nums text-[var(--green)]">
-              {formatClock(left)}
-            </p>
+            <button
+              type="button"
+              onClick={() => {
+                cancelRestAlert();
+                setRest(null);
+                setLeft(0);
+              }}
+              className="shrink-0 rounded-lg bg-[var(--blue-dim)] px-2.5 py-1.5 text-[11.5px] font-bold text-[#93c5fd] active:scale-[0.98]"
+            >
+              Skip
+            </button>
           </div>
         </div>
       ) : null}

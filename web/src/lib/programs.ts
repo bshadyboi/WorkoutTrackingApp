@@ -23,8 +23,15 @@ import { PPL_WEEKLY_LABELS } from "@/lib/weekdaySchedule";
 import { SHOULDER_SAFE_ULPPL_WORKOUTS } from "@/lib/shoulderSafeUlppl";
 
 import { NT_BRO_WORKOUTS, NT_BRO_WEEKLY_LABELS, NT_BRO_TIP, seedNtBroSlots } from "@/lib/ntModifiedBro";
+import {
+  UPPER_LOWER_PPL_TIP,
+  UPPER_LOWER_PPL_WEEKLY_LABELS,
+  UPPER_LOWER_PPL_WORKOUTS,
+  seedUpperLowerPplSlots,
+} from "@/lib/upperLowerPpl";
 
 export type ProgramId =
+  | "upper-lower-ppl"
   | "nt-modified-bro"
   | "shoulder-safe-ulppl"
   | "ppl-aesthetics"
@@ -47,6 +54,18 @@ export type ProgramDef = {
 };
 
 export const PROGRAMS: Record<ProgramId, ProgramDef> = {
+  "upper-lower-ppl": {
+    id: "upper-lower-ppl",
+    name: "Upper/Lower PPL Program",
+    shortName: "Upper/Lower PPL",
+    description:
+      "Mon Upper & Tue Lower A (Shoulder-Safe ULPPL), Wed Rest, Thu–Sat customized Aesthetics Blueprint Push / Pull / Legs, Sun Rest.",
+    weeklyLabels: UPPER_LOWER_PPL_WEEKLY_LABELS,
+    tip: UPPER_LOWER_PPL_TIP,
+    workouts: UPPER_LOWER_PPL_WORKOUTS,
+    dayNames: UPPER_LOWER_PPL_WORKOUTS.map((w) => w.name),
+    seedSlots: seedUpperLowerPplSlots,
+  },
   "nt-modified-bro": {
     id: "nt-modified-bro",
     name: "NT Modified Bro Split — Aesthetics Edition",
@@ -132,6 +151,7 @@ export const DEFAULT_PROGRAM_ID: ProgramId = "derrick-recomp";
 
 export function isProgramId(v: unknown): v is ProgramId {
   return (
+    v === "upper-lower-ppl" ||
     v === "nt-modified-bro" ||
     v === "shoulder-safe-ulppl" ||
     v === "ppl-aesthetics" ||

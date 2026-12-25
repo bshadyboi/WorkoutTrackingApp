@@ -44,106 +44,60 @@ function coords(
 }
 
 function DualTrendChart({ rows }: { rows: TrendRow[] }) {
-  const w = 300;
-  const h = 72;
-  const pad = 6;
+  const w = 140;
+  const h = 36;
+  const pad = 4;
 
-  const weightVals = rows.map((r) => r.weight).filter((v) => v > 0);
-  const bpVals = rows.map((r) => r.systolic).filter((v) => v > 0);
-  const weightLine = coords(
-    rows.map((r) => r.weight || weightVals[0] || 0),
-    w,
-    h,
-    pad
-  );
-  const bpLine = coords(
-    rows.map((r) => r.systolic || bpVals[0] || 0),
-    w,
-    h,
-    pad
-  );
-
-  const lastWeight = [...rows].reverse().find((r) => r.weight > 0)?.weight;
-  const firstWeight = rows.find((r) => r.weight > 0)?.weight;
-  const lastBp = [...rows].reverse().find((r) => r.systolic > 0)?.systolic;
-  const firstBp = rows.find((r) => r.systolic > 0)?.systolic;
-  const wDelta =
-    lastWeight && firstWeight ? lastWeight - firstWeight : null;
+  const weightPoints = rows.filter((r) => r.weight > 0).map((r) => r.weight);
+  const bpPoints = rows.filter((r) => r.systolic > 0).map((r) => r.systolic);
+  const lastWeight = weightPoints[weightPoints.length - 1];
+  const firstWeight = weightPoints[0];
+  const lastBp = bpPoints[bpPoints.length - 1];
+  const firstBp = bpPoints[0];
+  const wDelta = lastWeight && firstWeight ? lastWeight - firstWeight : null;
   const bDelta = lastBp && firstBp ? lastBp - firstBp : null;
 
   return (
-    <div className="space-y-2">
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className="h-[72px] w-full"
-        preserveAspectRatio="none"
-        aria-hidden
-      >
-        {weightVals.length >= 2 ? (
-          <polyline
-            points={weightLine}
-            fill="none"
-            stroke="var(--blue)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : null}
-        {bpVals.length >= 2 ? (
-          <polyline
-            points={bpLine}
-            fill="none"
-            stroke="var(--green)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            strokeDasharray="6 4"
-          />
-        ) : null}
-      </svg>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-[var(--blue)]">
-            <span className="inline-block h-0.5 w-3 rounded bg-[var(--blue)]" />
-            Weight
-          </span>
-          <span className="flex items-center gap-1 text-[var(--green)]">
-            <span className="inline-block h-0.5 w-3 rounded border-t border-dashed border-[var(--green)]" />
-            BP (sys)
-          </span>
+    <div className="grid grid-cols-2 gap-2.5">
+      <div className="precision-card space-y-2 p-3">
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-[11px] font-semibold text-[var(--muted)]">Weight</span>
+          {wDelta !== null ? (
+            <span className="font-mono text-[10.5px] font-bold text-[#6ee7b7]">
+              {wDelta > 0.05 ? "+" : ""}{wDelta.toFixed(1)}
+            </span>
+          ) : null}
         </div>
-        <span className="text-[var(--muted)]">
-          {rows[0]?.date.slice(5)} → {rows[rows.length - 1]?.date.slice(5)}
-        </span>
+        <p className="font-mono text-lg font-extrabold tabular-nums">
+          {lastWeight ? lastWeight.toFixed(1) : "—"} <span className="text-[11px] font-semibold text-[var(--dim)]">lb</span>
+        </p>
+        {weightPoints.length >= 2 ? (
+          <svg viewBox={`0 0 ${w} ${h}`} className="h-9 w-full" preserveAspectRatio="none" aria-hidden>
+            <polyline points={coords(weightPoints, w, h, pad)} fill="none" stroke="var(--blue)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        ) : <p className="text-[10px] text-[var(--dim)]">Need 2+ entries</p>}
       </div>
-      <div className="grid grid-cols-2 gap-2 text-[11px]">
-        {lastWeight ? (
-          <div className="rounded-[4px] bg-[var(--surface)] px-2.5 py-2">
-            <p className="text-[10px] uppercase text-[var(--muted)]">Weight</p>
-            <p className="font-bold text-[var(--blue)]">{lastWeight.toFixed(1)} lb</p>
-            {wDelta !== null ? (
-              <p className="text-[10px] text-[var(--muted)]">
-                {wDelta > 0.05 ? "+" : ""}
-                {wDelta.toFixed(1)} lb
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        {lastBp ? (
-          <div className="rounded-[4px] bg-[var(--surface)] px-2.5 py-2">
-            <p className="text-[10px] uppercase text-[var(--muted)]">BP avg</p>
-            <p className="font-bold text-[var(--green)]">{lastBp} sys</p>
-            {bDelta !== null ? (
-              <p className="text-[10px] text-[var(--muted)]">
-                {bDelta > 0 ? "+" : ""}
-                {bDelta} mmHg
-              </p>
-            ) : null}
-          </div>
-        ) : null}
+      <div className="precision-card space-y-2 p-3">
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-[11px] font-semibold text-[var(--muted)]">BP (sys)</span>
+          {bDelta !== null ? (
+            <span className="font-mono text-[10.5px] font-bold text-[#6ee7b7]">
+              {bDelta > 0 ? "+" : ""}{bDelta}
+            </span>
+          ) : null}
+        </div>
+        <p className="font-mono text-lg font-extrabold tabular-nums">
+          {lastBp ? lastBp : "—"} <span className="text-[11px] font-semibold text-[var(--dim)]">mmHg</span>
+        </p>
+        {bpPoints.length >= 2 ? (
+          <svg viewBox={`0 0 ${w} ${h}`} className="h-9 w-full" preserveAspectRatio="none" aria-hidden>
+            <polyline points={coords(bpPoints, w, h, pad)} fill="none" stroke="var(--green)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        ) : <p className="text-[10px] text-[var(--dim)]">Need 2+ entries</p>}
       </div>
+      <p className="col-span-2 text-right font-mono text-[10px] text-[var(--dim)]">
+        {rows[0]?.date.slice(5)} → {rows[rows.length - 1]?.date.slice(5)}
+      </p>
     </div>
   );
 }

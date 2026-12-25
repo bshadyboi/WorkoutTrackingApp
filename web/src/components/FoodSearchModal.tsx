@@ -386,7 +386,7 @@ export function FoodSearchModal({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="rounded-[4px] bg-[var(--raised)] py-2 text-xs font-semibold text-[var(--blue)] disabled:opacity-50"
+              className="rounded-lg bg-[var(--raised)] py-2 text-xs font-semibold text-[var(--blue)] disabled:opacity-50"
               disabled={Boolean(aiBusy)}
               onClick={() => labelRef.current?.click()}
             >
@@ -394,7 +394,7 @@ export function FoodSearchModal({
             </button>
             <button
               type="button"
-              className="rounded-[4px] bg-[var(--raised)] py-2 text-xs font-semibold text-[var(--blue)]"
+              className="rounded-lg bg-[var(--raised)] py-2 text-xs font-semibold text-[var(--blue)]"
               onClick={() => setManual((v) => !v)}
             >
               ✎ Manual entry
@@ -404,7 +404,7 @@ export function FoodSearchModal({
           {q.trim().length >= 3 ? (
             <button
               type="button"
-              className="w-full rounded-[4px] border border-dashed border-[var(--border-solid)] py-2.5 text-xs font-bold text-[var(--blue)] disabled:opacity-50"
+              className="w-full rounded-lg border border-dashed border-[var(--border-solid)] py-2.5 text-xs font-bold text-[var(--blue)] disabled:opacity-50"
               disabled={Boolean(aiBusy)}
               onClick={() => void askClaude({ text: q.trim() })}
             >
@@ -717,9 +717,9 @@ export function FoodSearchModal({
               >
                 {f.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={f.imageUrl} alt="" className="h-12 w-12 rounded-[4px] object-cover" />
+                  <img src={f.imageUrl} alt="" className="h-12 w-12 rounded-lg object-cover" />
                 ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-[var(--raised)] text-lg">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--raised)] text-lg">
                     🍽️
                   </div>
                 )}
@@ -742,7 +742,7 @@ export function FoodSearchModal({
                 type="button"
                 aria-label={`Choose how many of ${f.name}`}
                 title="Log more than one"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[4px] bg-[var(--raised)] px-2.5 py-2 text-[13px] font-extrabold text-[var(--blue)]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-[var(--raised)] px-2.5 py-2 text-[13px] font-extrabold text-[var(--blue)]"
                 onClick={() => openScanned(f)}
               >
                 ×2

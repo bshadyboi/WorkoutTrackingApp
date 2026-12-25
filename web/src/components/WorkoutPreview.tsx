@@ -250,7 +250,7 @@ export function WorkoutPreview({
             {muscles.map((m) => (
               <span
                 key={m}
-                className="rounded-[4px] bg-[var(--card-2)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--muted)]"
+                className="rounded-lg bg-[var(--card-2)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--muted)]"
               >
                 {m}
               </span>
@@ -371,7 +371,7 @@ export function WorkoutPreview({
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Form video for ${ex.name}`}
-                      className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[4px] bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
+                      className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
                     >
                       <IconPlayCircle size={16} />
                     </a>
@@ -385,7 +385,7 @@ export function WorkoutPreview({
         <h2 className="mb-2 text-[16px] font-bold">
           {warmups.length ? "Workout" : "Exercises"}
         </h2>
-        <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--card)]">
+        <div className="overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--card)]">
           {main.map((ex, i) => {
             const cat = catalogEntry(ex.name);
             const thumb =
@@ -409,7 +409,7 @@ export function WorkoutPreview({
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`Form video for ${ex.name}`}
-                    className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[4px] bg-[var(--card-2)]"
+                    className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-lg bg-[var(--card-2)]"
                   >
                     {thumb ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -530,7 +530,7 @@ export function WorkoutPreview({
         <Link
           href={startHref}
           prefetch={false}
-          className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] text-[16px] font-extrabold text-[var(--on-accent)] active:scale-[0.99]"
+          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[15px] font-bold text-[var(--on-accent)] active:scale-[0.99]"
         >
           <IconPlay size={15} />
           {hasDraft ? "Resume Workout" : "Start Workout"}

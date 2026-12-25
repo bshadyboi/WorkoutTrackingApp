@@ -251,7 +251,7 @@ export function OrderAdviceSheet({
                 {p.verdict === "avoid" ? null : (
                   <button
                     type="button"
-                    className="w-full rounded-[4px] bg-[var(--raised)] py-2 text-[12.5px] font-bold text-[var(--text)]"
+                    className="w-full rounded-lg bg-[var(--raised)] py-2 text-[12.5px] font-bold text-[var(--text)]"
                     onClick={() => log(p)}
                   >
                     Log this to {slot}

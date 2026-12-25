@@ -2,23 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Cobalt Slate surfaces with cobalt actions and emerald completion states. */
+/* Precision Slate surfaces: refined Cobalt Slate with crisp hairlines and emerald completion states. */
 :root {
-  --bg: #0b0e14;
+  --bg: #090c12;
   --background: var(--bg);
-  --card: #131720;
-  --card-2: #171d29;
-  --surface: #10141d;
-  --raised: #1c2330;
-  --field: #0f131c;
-  --border: #1e2433;
-  --border-solid: #1e2433;
+  --card: #121824;
+  --card-2: #161d2b;
+  --surface: #0e131b;
+  --raised: #1a2232;
+  --field: #0d1119;
+  --border: #1b2232;
+  --border-solid: #1b2232;
   --text: #f8fafc;
   --foreground: var(--text);
   --muted: #94a3b8;
-  --dim: #718096;
+  --dim: #64748b;
   --blue: #3b82f6;
   --blue-dim: rgba(59, 130, 246, 0.14);
+  --blue-line: rgba(59, 130, 246, 0.36);
   --on-blue: #f8fafc;
   --accent: var(--blue);
   --accent-dim: var(--blue-dim);
@@ -71,7 +72,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .card {
-  @apply rounded-2xl p-4;
+  @apply rounded-[14px] p-4;
   background: var(--card);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -99,7 +100,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .field {
-  @apply w-full rounded-md px-3 py-3 outline-none;
+  @apply w-full rounded-xl px-3 py-3 outline-none;
   color: var(--text);
   background: var(--field);
   border: 1px solid var(--border-solid);
@@ -221,7 +222,7 @@ a {
   touch-action: manipulation;
 }
 .card {
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: none;
 }
 .btn-accent:hover {
@@ -404,7 +405,7 @@ a {
 }
 .disclosure-card {
   border: 1px solid var(--border-solid);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--card);
 }
 .disclosure-card > summary {
@@ -565,7 +566,7 @@ a {
 }
 .swap-option {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   margin-bottom: 8px;
 }
 .swap-option.selected {
@@ -688,9 +689,9 @@ a {
 }
 .home-workout-hero {
   position: relative;
-  min-height: 430px;
+  min-height: 360px;
   overflow: hidden;
-  border: 1px solid var(--blue);
+  border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--card);
 }
@@ -1173,7 +1174,7 @@ a {
 .coach-session-heading > img { width: 78px; height: 72px; border-radius: 7px; object-fit: cover; }
 .coach-page > details.card { padding: 0; border: 0; background: none; }
 .coach-page > details.card > summary { padding: 5px 0; }
-.strength-detail { max-width: 700px; }
+.strength-detail { width: 100%; max-width: none; }
 .strength-detail select { min-height: 46px; font-weight: 600; }
 .progress-more { border-top: 1px solid var(--border); }
 .blueprint-session .session-header { background: rgba(16,20,29,.96); }
@@ -1201,6 +1202,7 @@ a {
 /* Cobalt Slate / Emerald component refinements. */
 .card, .blueprint-session .logger-card, .coach-lift-card { background: var(--card); }
 .app-header { display: flex; align-items: center; justify-content: space-between; }
+@media (min-width: 1024px) { .app-header { display: none; } }
 .header-settings { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 50%; color: var(--muted); }
 .blueprint-brand small { color: var(--muted); font-size: 10px; }
 .btn-accent { background: var(--accent); border: 1px solid var(--accent); }
@@ -1211,8 +1213,8 @@ a {
 .desktop-sidebar { background: var(--surface); }
 .sidebar-link.active { background: var(--blue-dim); }
 .workout-library > a::before { background: linear-gradient(90deg,rgba(11,14,20,.88),rgba(11,14,20,.08)),linear-gradient(0deg,rgba(11,14,20,.54),transparent); }
-.workout-hero::before { background: linear-gradient(180deg,rgba(11,14,20,.62),rgba(11,14,20,.08) 45%,rgba(11,14,20,.82)); }
-.home-workout-hero::after { background: linear-gradient(0deg,var(--card) 40%,rgba(19,23,32,.82) 58%,transparent 90%); }
+.workout-hero::before { background: linear-gradient(180deg,rgba(9,12,18,.82),rgba(9,12,18,.42) 48%,rgba(9,12,18,.94)); }
+.home-workout-hero::after { background: linear-gradient(0deg,var(--card) 42%,rgba(18,24,36,.88) 62%,rgba(18,24,36,.28) 92%); }
 .home-workout-hero { border-color: var(--border-solid); }
 .target-settings { background: var(--blue-dim); border: 1px solid rgba(59,130,246,.36); border-radius: 16px; padding: 12px; }
 .set-target-detail { margin: 10px 0 6px; border-radius: 8px; background: var(--blue-dim); padding: 10px; font-size: 12px; }
@@ -1323,7 +1325,45 @@ a {
 }
 
 /* Local system font stacks keep builds independent of Google Fonts. */
-:root { --font-body: Barlow, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+:root { --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace; }
+
+/* Precision Slate shared utilities */
+.precision-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.precision-pill[aria-pressed="true"],
+.precision-pill.active {
+  background: var(--blue-dim);
+  border-color: var(--blue-line);
+  color: #93c5fd;
+}
+.precision-pill.done {
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+.precision-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.rest-dock-float {
+  background: #121824;
+  border: 1px solid var(--blue-line);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
 
 /* Compact logger header: full-width rows; no program label can enlarge the sticky header. */
 .blueprint-session .session-overview { width: 100%; min-width: 0; padding: 10px 12px; }

@@ -207,7 +207,7 @@ export default function TrainSchedulePage() {
                       type="button"
                       disabled={busy}
                       onClick={() => void toggleElevateWeek(w)}
-                      className={`rounded-[4px] py-2 text-xs font-bold ${
+                      className={`rounded-lg py-2 text-xs font-bold ${
                         elevateWeek === w
                           ? "bg-[var(--blue)] text-[var(--on-blue)]"
                           : "bg-[var(--raised)] text-[var(--muted)]"

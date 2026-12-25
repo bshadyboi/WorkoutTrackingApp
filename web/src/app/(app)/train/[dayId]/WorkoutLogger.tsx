@@ -1574,7 +1574,7 @@ export function WorkoutLogger({
               </div>
               <button
                 type="button"
-                className="shrink-0 rounded-[4px] bg-[var(--card-2)] px-3 py-2 text-[12.5px] font-bold text-[var(--muted)] active:text-[var(--text)]"
+                className="shrink-0 rounded-lg bg-[var(--card-2)] px-3 py-2 text-[12.5px] font-bold text-[var(--muted)] active:text-[var(--text)]"
                 onClick={() => {
                   const allDone = warmupsDone === warmups.length;
                   for (const ex of warmups) setWarmupDone(ex.id, !allDone);
@@ -1598,7 +1598,7 @@ export function WorkoutLogger({
                       aria-pressed={done}
                     >
                       <span
-                        className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[4px] border-2 ${
+                        className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg border-2 ${
                           done
                             ? "border-[var(--green)] bg-[var(--green)] text-[var(--on-green)]"
                             : "border-[var(--dim)] bg-[var(--card-2)] text-transparent"
@@ -1631,14 +1631,14 @@ export function WorkoutLogger({
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Form video for ${name}`}
-                      className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[4px] bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
+                      className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
                     >
                       <IconPlayCircle size={17} />
                     </a>
                     <button
                       type="button"
                       aria-label={`Options for ${name}`}
-                      className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[4px] bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
+                      className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
                       onClick={() => openEdit(ex)}
                     >
                       <IconMore size={17} />
@@ -1651,8 +1651,28 @@ export function WorkoutLogger({
         ) : null}
 
         {main.length > 0 && <div id="exercise-focus" className="flex items-center gap-2 scroll-mt-32">
-          <label className="min-w-0 flex-1"><span className="sr-only">Current exercise</span><select className="field !py-2 text-sm" value={main.some(ex => ex.id === focusedExercise) ? focusedExercise! : main[0].id} onChange={e => { setFocusedExercise(e.target.value); setShowAllExercises(false); }}>{main.map((ex,i) => <option key={ex.id} value={ex.id}>{i+1}. {displayName(ex)}</option>)}</select></label>
-          <button type="button" className="btn-secondary !px-3 !py-2 text-xs" aria-pressed={showAllExercises} onClick={() => setShowAllExercises(v=>!v)}>{showAllExercises ? "Focus view" : "Show all"}</button>
+          <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Exercises">
+            {main.map((ex, i) => {
+              const exSets = setsByExercise[ex.id] ?? [];
+              const exDone = exSets.length > 0 && exSets.every((s) => s.completed);
+              const isCurrent = !showAllExercises && ex.id === (main.some(item => item.id === focusedExercise) ? focusedExercise : main[0]?.id);
+              const shortName = displayName(ex).split(" ")[0];
+              return (
+                <button
+                  key={ex.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  onClick={() => { setFocusedExercise(ex.id); setShowAllExercises(false); }}
+                  className={`precision-pill ${isCurrent ? "active" : exDone ? "done" : ""}`}
+                >
+                  <span className="font-mono text-[10.5px]">{exDone ? "✓" : i + 1}</span>
+                  <span>{shortName}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="btn-secondary shrink-0 !rounded-full !px-3 !py-1.5 text-xs" aria-pressed={showAllExercises} onClick={() => setShowAllExercises(v=>!v)}>{showAllExercises ? "Focus" : "All"}</button>
         </div>}
 
         {main.filter(ex => showAllExercises || ex.id === (main.some(item => item.id === focusedExercise) ? focusedExercise : main[0]?.id)).map((ex) => {
@@ -1748,7 +1768,7 @@ export function WorkoutLogger({
                         day: "numeric",
                       });
                       return (
-                        <p className="mt-1.5 rounded-[4px] border-l-2 border-[var(--blue)] bg-[var(--surface)] px-2 py-1.5 text-[12px] leading-snug text-[var(--muted)]">
+                        <p className="mt-1.5 rounded-lg border-l-2 border-[var(--blue)] bg-[var(--surface)] px-2 py-1.5 text-[12px] leading-snug text-[var(--muted)]">
                           <span className="font-bold text-[var(--blue)]">
                             {when}:
                           </span>{" "}
@@ -1780,14 +1800,14 @@ export function WorkoutLogger({
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Form video"
-                    className="flex h-[34px] w-[34px] items-center justify-center rounded-[4px] bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
+                    className="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
                   >
                     <IconPlayCircle size={17} />
                   </a>
                   <button
                     type="button"
                     aria-label="Swap exercise"
-                    className="flex items-center justify-center rounded-[4px] bg-[var(--card-2)] px-3 text-[var(--blue)] active:text-[var(--text)]"
+                    className="flex items-center justify-center rounded-lg bg-[var(--card-2)] px-3 text-[var(--blue)] active:text-[var(--text)]"
                     onClick={() => setSwapForId(ex.id)}
                   >
                     <IconSwap size={17} />
@@ -1796,7 +1816,7 @@ export function WorkoutLogger({
                   <button
                     type="button"
                     aria-label="Edit exercise"
-                    className="flex h-[34px] w-[34px] items-center justify-center rounded-[4px] bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
+                    className="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-[var(--card-2)] text-[var(--muted)] active:text-[var(--text)]"
                     onClick={() => openEdit(ex)}
                   >
                     <IconMore size={17} />
@@ -2034,7 +2054,7 @@ export function WorkoutLogger({
                                     </span>
                                     <input
                                       aria-label={`${side === "L" ? "Left" : "Right"} weight`}
-                                      className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] pl-4 pr-1 text-center text-[14px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+                                      className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] pl-4 pr-1 text-center text-[14px] font-bold tabular-nums text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                                       inputMode="decimal"
                                       value={
                                         side === "L"
@@ -2059,7 +2079,7 @@ export function WorkoutLogger({
                                   <input
                                     key={side}
                                     aria-label={`${side === "L" ? "Left" : "Right"} reps`}
-                                    className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-1 text-center text-[14px] font-bold text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+                                    className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-1 text-center text-[14px] font-bold tabular-nums text-[var(--text)] outline-none focus:border-[var(--blue)] focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                                     inputMode="numeric"
                                     value={
                                       side === "L"
@@ -2168,7 +2188,7 @@ export function WorkoutLogger({
                                           }
                                         }
                                       }}
-                                      className={`h-9 min-w-[40px] rounded-[4px] px-2 text-[13px] font-bold tabular-nums ${
+                                      className={`h-9 min-w-[40px] rounded-lg px-2 text-[13px] font-bold tabular-nums ${
                                         on
                                           ? "bg-[var(--blue)] text-[var(--on-blue)]"
                                           : "bg-[var(--raised)] text-[var(--muted)]"
@@ -2294,7 +2314,7 @@ export function WorkoutLogger({
                                     <button
                                       key={s}
                                       type="button"
-                                      className={`rounded-[4px] px-2.5 py-1.5 text-[11px] font-bold ${
+                                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${
                                         on
                                           ? "bg-[var(--blue)] text-[var(--on-blue)]"
                                           : "bg-[var(--raised)] text-[var(--muted)]"
@@ -2581,7 +2601,7 @@ export function WorkoutLogger({
                       <button
                         key={s}
                         type="button"
-                        className={`rounded-[4px] py-1.5 text-[11px] font-semibold ${
+                        className={`rounded-lg py-1.5 text-[11px] font-semibold ${
                           on
                             ? "bg-[var(--blue)] text-[var(--on-blue)]"
                             : "bg-[var(--raised)] text-[var(--muted)]"
@@ -2739,7 +2759,7 @@ export function WorkoutLogger({
                   <button
                     key={s}
                     type="button"
-                    className={`flex-1 rounded-[4px] py-2 text-[11px] font-bold ${
+                    className={`flex-1 rounded-lg py-2 text-[11px] font-bold ${
                       on
                         ? "bg-[var(--green)]/20 text-[var(--green)] ring-1 ring-[var(--green)]"
                         : "bg-[var(--raised)] text-[var(--muted)]"
@@ -2853,7 +2873,7 @@ export function WorkoutLogger({
                               : [...cur, n],
                           )
                         }
-                        className={`rounded-[4px] px-2.5 py-1.5 text-[12px] font-semibold ${
+                        className={`rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ${
                           on
                             ? "bg-[var(--blue)] text-[var(--on-blue)]"
                             : "bg-[var(--raised)] text-[var(--muted)]"

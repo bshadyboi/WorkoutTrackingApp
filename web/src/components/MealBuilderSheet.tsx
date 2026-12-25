@@ -131,10 +131,10 @@ export function MealBuilderSheet({
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
-                        <button type="button" aria-label={`Fewer servings of ${it.name}`} onClick={() => setServings(d.key, -0.5)} className="h-9 w-9 rounded-[4px] bg-[var(--card-2)] text-[16px] font-bold text-[var(--muted)]">−</button>
+                        <button type="button" aria-label={`Fewer servings of ${it.name}`} onClick={() => setServings(d.key, -0.5)} className="h-9 w-9 rounded-lg bg-[var(--card-2)] text-[16px] font-bold text-[var(--muted)]">−</button>
                         <span className="w-9 text-center text-[13px] font-bold tabular-nums">{d.servings}×</span>
-                        <button type="button" aria-label={`More servings of ${it.name}`} onClick={() => setServings(d.key, 0.5)} className="h-9 w-9 rounded-[4px] bg-[var(--card-2)] text-[16px] font-bold text-[var(--muted)]">+</button>
-                        <button type="button" aria-label={`Remove ${it.name}`} onClick={() => setDrafts((ds) => ds.filter((x) => x.key !== d.key))} className="ml-1 flex h-9 w-9 items-center justify-center rounded-[4px] text-[var(--muted)]">
+                        <button type="button" aria-label={`More servings of ${it.name}`} onClick={() => setServings(d.key, 0.5)} className="h-9 w-9 rounded-lg bg-[var(--card-2)] text-[16px] font-bold text-[var(--muted)]">+</button>
+                        <button type="button" aria-label={`Remove ${it.name}`} onClick={() => setDrafts((ds) => ds.filter((x) => x.key !== d.key))} className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)]">
                           <IconX size={15} />
                         </button>
                       </div>

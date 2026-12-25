@@ -383,7 +383,7 @@ export default function DashboardPage() {
   if (!data) {
     return (
       <div className="space-y-3 py-2">
-        <div className="h-8 w-2/3 animate-pulse rounded-[4px] bg-[var(--card-2)]" />
+        <div className="h-8 w-2/3 animate-pulse rounded-lg bg-[var(--card-2)]" />
         <div className="h-28 animate-pulse rounded-md bg-[var(--card-2)]" />
         <div className="h-24 animate-pulse rounded-md bg-[var(--card-2)]" />
       </div>
@@ -500,7 +500,7 @@ export default function DashboardPage() {
                 <strong>
                   {data.todayWeight
                     ? `${data.todayWeight.toFixed(1)} lb`
-                    : "Log weight"}
+                    : "Log"}
                 </strong>
                 <small>Tap to log</small>
               </button>
