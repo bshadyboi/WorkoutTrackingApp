@@ -2,6 +2,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { catalogEntry, formVideoUrl } from "@/lib/exerciseCatalog";
@@ -77,6 +78,7 @@ import {
 } from "@/lib/barPrefs";
 import { WorkoutFinishSummary } from "@/components/WorkoutFinishSummary";
 import { FloatingRestBar } from "@/components/FloatingRestBar";
+import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { summarizeLift } from "@/lib/workoutFinish";
 import type { BestSet } from "@/lib/wins";
 import type { ParsedNote } from "@/lib/sessionNotes";
@@ -774,6 +776,11 @@ export function WorkoutLogger({
 
   function showPrToast(title: string, detail: string) {
     if (prToastTimerRef.current) clearTimeout(prToastTimerRef.current);
+    try {
+      navigator.vibrate?.([18, 30, 18]);
+    } catch {
+      /* optional haptics */
+    }
     setPrToast({ title, detail });
     try {
       navigator.vibrate?.(40);
@@ -1520,20 +1527,54 @@ export function WorkoutLogger({
         ) : null}
       </div>
 
+      <AnimatePresence>
       {prToast ? (
-        <div
-          className="fixed left-1/2 z-40 w-[min(92vw,360px)] -translate-x-1/2 rounded-2xl border border-[var(--green)]/50 bg-[var(--card)] px-4 py-3 shadow-lg"
+        <motion.button
+          key={prToast.title + prToast.detail}
+          type="button"
+          onClick={() => setPrToast(null)}
+          initial={{ opacity: 0, y: -18, scale: 0.92, x: "-50%" }}
+          animate={{ opacity: 1, y: 0, scale: 1, x: "-50%" }}
+          exit={{ opacity: 0, y: -12, scale: 0.95, x: "-50%" }}
+          transition={{ type: "spring", stiffness: 460, damping: 28 }}
+          className="fixed left-1/2 z-50 w-[min(92vw,360px)] overflow-hidden rounded-[20px] border border-[rgba(52,211,153,0.48)] bg-[rgba(12,20,30,0.92)] px-4 py-3 text-left shadow-[0_14px_40px_rgba(0,0,0,0.55),0_0_28px_rgba(52,211,153,0.22)] backdrop-blur-xl"
           style={{
             top: "max(72px, calc(env(safe-area-inset-top, 0px) + 56px))",
           }}
           role="status"
+          aria-live="polite"
         >
-          <p className="text-sm font-bold text-[var(--green)]">
-            {prToast.title}
-          </p>
-          <p className="mt-0.5 text-xs text-[var(--muted)]">{prToast.detail}</p>
-        </div>
+          <div className="flex items-center gap-3">
+            <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(52,211,153,0.18)] text-lg shadow-[inset_0_0_0_1px_rgba(52,211,153,0.45)]" aria-hidden>
+              <ConfettiBurst active />
+              <motion.span
+                initial={{ scale: 0.4, rotate: -18 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 520, damping: 18, delay: 0.05 }}
+              >
+                🏆
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 1, scale: 0.8 }}
+                animate={{ opacity: 0, scale: 2.1 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                className="pointer-events-none absolute inset-0 rounded-full border border-[rgba(52,211,153,0.7)]"
+              />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#6ee7b7]">
+                New personal record
+              </p>
+              <p className="truncate text-sm font-extrabold text-[var(--text)]">
+                {prToast.title}
+              </p>
+              <p className="truncate text-xs text-[var(--muted)]">{prToast.detail}</p>
+            </div>
+            <span className="shrink-0 font-mono text-[10px] text-[var(--dim)]">tap</span>
+          </div>
+        </motion.button>
       ) : null}
+      </AnimatePresence>
 
       {draftBanner ? (
         <div className="mx-4 mt-3 rounded-md border border-[var(--blue)]/40 bg-[var(--blue)]/10 px-3 py-2 text-xs text-[var(--blue)]">

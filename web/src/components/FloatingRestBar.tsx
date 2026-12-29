@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { formatRestClock } from "@/lib/restPrefs";
 
 export function FloatingRestBar({
@@ -19,8 +20,11 @@ export function FloatingRestBar({
   const pct = totalSeconds > 0 ? Math.max(0, Math.min(100, Math.round((secondsLeft / totalSeconds) * 100))) : 0;
 
   return (
-    <div
-      className="rest-dock-float fixed inset-x-3 z-[45] mx-auto max-w-lg px-3.5 py-2.5 backdrop-blur-md"
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+      className="rest-dock-float fixed inset-x-3 z-[45] mx-auto max-w-lg px-4 py-3 backdrop-blur-xl"
       style={{ bottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}
       role="status"
       aria-live="polite"
@@ -67,6 +71,6 @@ export function FloatingRestBar({
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
