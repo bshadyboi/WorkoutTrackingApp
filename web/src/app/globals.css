@@ -1409,6 +1409,10 @@ a {
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 28px rgba(59, 130, 246, 0.22);
 }
+.blueprint-session .logger-footer {
+  background: transparent !important;
+  border-color: transparent !important;
+}
 
 /* Compact logger header: full-width rows; no program label can enlarge the sticky header. */
 .blueprint-session .session-overview { width: 100%; min-width: 0; padding: 10px 12px; }

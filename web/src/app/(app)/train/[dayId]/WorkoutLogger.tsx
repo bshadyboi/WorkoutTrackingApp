@@ -77,7 +77,6 @@ import {
   type BarLb,
 } from "@/lib/barPrefs";
 import { WorkoutFinishSummary } from "@/components/WorkoutFinishSummary";
-import { FloatingRestBar } from "@/components/FloatingRestBar";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { summarizeLift } from "@/lib/workoutFinish";
 import type { BestSet } from "@/lib/wins";
@@ -1453,7 +1452,7 @@ export function WorkoutLogger({
   if (!draftReady) return <p role="status" className="p-5 text-sm text-[var(--muted)]">Checking saved workout…</p>;
 
   return (
-    <div className="blueprint-session min-h-dvh pb-28">
+    <div className="blueprint-session min-h-dvh pb-44">
       <p role="status" className={`px-4 py-2 text-xs font-semibold ${draftSaved === false ? "text-[var(--yellow)]" : "text-[var(--muted)]"}`}>
         {saving ? "Saving workout…" : finishSummary === "saved" || ratingSessionId ? "Saved to your account" : finishSummary === "queued" ? "Saved on this device · Waiting to sync" : draftSaved === false ? "Not saved on this device — keep this screen open" : draftSaved ? "Draft saved on this device · Uploads when you finish" : "Ready to log"}
       </p>
@@ -2439,22 +2438,6 @@ export function WorkoutLogger({
 
       {error ? <p className="px-4 pt-3 text-sm text-red-400">{error}</p> : null}
 
-      {activeRest && activeRestLeft > 0 ? (
-        <FloatingRestBar
-          label={(() => {
-            const ex = sorted.find((x) => x.id === activeRest.exerciseId);
-            return ex ? `${displayName(ex)} · Set ${activeRest.afterSet + 1}` : "Next set";
-          })()}
-          secondsLeft={activeRestLeft}
-          totalSeconds={(() => {
-            const ex = sorted.find((x) => x.id === activeRest.exerciseId);
-            return restByExercise[activeRest.exerciseId] ?? (ex ? defaultRestSeconds(ex, activeRest.afterSet) : 120);
-          })()}
-          onAdjust={(delta) => bumpRest(activeRest.exerciseId, delta)}
-          onSkip={clearActiveRest}
-        />
-      ) : null}
-
       {swapNotice ? (
         <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto max-w-sm rounded-md border border-[var(--green)]/40 bg-[var(--card)] px-4 py-3 text-center text-sm font-bold text-[var(--green)] shadow-xl">
           {swapNotice}
@@ -2750,12 +2733,12 @@ export function WorkoutLogger({
 
       {activeRest && activeRestLeft > 0 ? (
         <div
-          className="logger-footer fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 px-4 pt-3 backdrop-blur"
+          className="logger-footer fixed bottom-0 left-0 right-0 z-40 px-3 pt-2"
           style={{
-            paddingBottom: "max(16px, env(safe-area-inset-bottom, 0px))",
+            paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))",
           }}
         >
-          <div className="mx-auto max-w-lg space-y-2.5">
+          <div className="rest-dock-float mx-auto max-w-lg space-y-2.5 px-4 py-3">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -2766,41 +2749,50 @@ export function WorkoutLogger({
                 <RestRing
                   left={activeRestLeft}
                   total={activeRestTotal}
-                  size={46}
+                  size={44}
                   stroke={4}
                 />
                 <span className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#60a5fa]">
                     Rest timer · tap for clock
                   </p>
-                  <p className="font-mono text-3xl font-bold tabular-nums text-[var(--green)]">
+                  <p className="font-mono text-2xl font-bold leading-tight tabular-nums text-[var(--text)]">
                     {formatRest(activeRestLeft)}
                   </p>
-                  <p className="truncate text-xs text-[var(--muted)]">
+                  <p className="truncate text-[11px] text-[var(--muted)]">
                     {restLabel()}
                   </p>
                   {typeof Notification !== "undefined" &&
                   Notification.permission !== "granted" ? (
                     <p className="mt-0.5 text-[10px] text-[var(--yellow)]">
-                      Allow notifications for alerts when the app is locked
+                      Allow notifications for alerts when locked
                     </p>
                   ) : null}
                 </span>
               </button>
-              <button
-                type="button"
-                className="rounded-full bg-[var(--raised)] px-3 py-2 text-xs font-bold"
-                onClick={() => bumpRest(activeRest.exerciseId, 30)}
-              >
-                +30s
-              </button>
-              <button
-                type="button"
-                className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--on-accent)]"
-                onClick={clearActiveRest}
-              >
-                Skip
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  className="rounded-full bg-[rgba(255,255,255,0.08)] px-2.5 py-2 text-xs font-bold text-[var(--muted)] active:scale-[0.97]"
+                  onClick={() => bumpRest(activeRest.exerciseId, -15)}
+                >
+                  −15
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full bg-[rgba(255,255,255,0.08)] px-2.5 py-2 text-xs font-bold text-[var(--muted)] active:scale-[0.97]"
+                  onClick={() => bumpRest(activeRest.exerciseId, 15)}
+                >
+                  +15
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-bold text-[var(--on-accent)] shadow-[0_0_18px_rgba(59,130,246,0.35)] active:scale-[0.97]"
+                  onClick={clearActiveRest}
+                >
+                  Skip
+                </button>
+              </div>
             </div>
             <div className="flex gap-1.5">
               {REST_PRESETS.map((s) => {

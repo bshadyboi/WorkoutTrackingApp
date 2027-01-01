@@ -210,11 +210,12 @@ export function AppChrome({
         {!isSession && !isDayPreview ? <PendingSessionSync /> : null}
         {!isSession && !isDayPreview ? <KeepAliveBanner /> : null}
         <RestTimerHost />
+        {/* Opacity-only transition: never put transform on this wrapper or it breaks position:fixed children (rest timer, sheets, modals) on iOS. */}
         <motion.div
           key={pathname}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
         >
           {children}
         </motion.div>
